@@ -1,0 +1,19 @@
+.stamina-panel{border-top:1px solid var(--line);margin-top:17px;padding-top:14px}
+.stamina-panel h3{font-size:13px;color:var(--ink);margin-bottom:8px}
+.stamina-result{background:#f2f6ed;border-radius:8px;padding:9px 11px;margin-bottom:10px;color:var(--green);font-size:11px}
+.stamina-result strong{font-size:25px;line-height:1.2;font-variant-numeric:tabular-nums;margin-right:4px}
+.stamina-result p{font-size:10px;line-height:1.65;margin-top:3px;color:var(--muted)}
+.stamina-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
+.stamina-recovery-inputs{grid-template-columns:repeat(auto-fit,minmax(76px,1fr));margin-top:4px}
+.stamina-grid label,.stamina-inherit,.stamina-skill-rows label{display:grid;align-content:start;gap:3px;font-size:10px;min-width:0}
+.stamina-grid label[hidden]{display:none}
+.stamina-grid small,.stamina-skill-rows small{font-size:9px;color:var(--muted)}
+.stamina-grid input,.stamina-grid select,.stamina-inherit select,.stamina-skill-rows select{width:100%;min-width:0;min-height:34px;padding:4px 5px;border:1px solid var(--line);border-radius:5px;background:#fff;color:var(--ink);font:inherit;font-size:12px}
+.stamina-hint,.stamina-details p{color:var(--muted);font-size:10px;line-height:1.7;margin-top:7px}
+.stamina-details{border-top:1px solid var(--line);margin-top:8px;padding-top:7px;font-size:11px}
+.stamina-details>summary{cursor:pointer;color:var(--green)}
+.stamina-advanced,.stamina-inherit{margin-top:8px}
+.stamina-skill-rows{padding:0;margin:7px 0;list-style:none}
+.stamina-skill-rows li{padding:6px 0;border-bottom:1px solid var(--line)}
+.stamina-skill-rows .stamina-early-toggle{display:flex;align-items:center;margin-top:4px}
+.stamina-basis a{color:var(--green)}

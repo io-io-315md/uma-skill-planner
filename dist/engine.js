@@ -5,10 +5,12 @@ import { RED_FACTORS, redFactorDetails } from './factor-targets.js';
 import { skillMatchesRace } from './support-usage.js';
 import { FARMING_POLICY, INHERITED_FACTOR_NOTE, usesInheritedFactor } from './farming-policy.js';
 import {SCENARIO_SKILL_OPTIONS,scenarioAcquisition} from './scenario-skills.js';
+import { normalizeStaminaSettings } from './stamina.js';
+import { normalizeStaminaSkillPlans } from './stamina-skills.js';
 export { PRIORITIES } from './priorities.js';
 
 export const TYPE_LABELS = { speed: 'スピード', stamina: 'スタミナ', power: 'パワー', guts: '根性', wit: '賢さ', friend: '友人', group: 'グループ' };
-export const DEFAULT_STATE = { version: 2, courseId: COURSES[0].id, style: '先行', characterId: null, awakening: 5, supports: [null,null,null,null,null,FIXED_SUPPORT_ID], eventChoices: {}, mainDeck:{mode:'auto'}, supplied: [], prepared: [], excluded: [], farmingPlans: {}, lineagePlans: {}, plans: [] };
+export const DEFAULT_STATE = { version: 2, courseId: COURSES[0].id, style: '先行', characterId: null, awakening: 5, supports: [null,null,null,null,null,FIXED_SUPPORT_ID], eventChoices: {}, mainDeck:{mode:'auto'}, supplied: [], prepared: [], excluded: [], farmingPlans: {}, lineagePlans: {}, staminaSettings: {}, staminaSkillPlans: {}, plans: [] };
 
 export function normalizeFarmingProfile(raw, catalog) {
   const profile=raw&&typeof raw==='object'?raw:{};
@@ -49,6 +51,8 @@ export function normalizeState(raw, catalog) {
   const char = catalog.characters.find(c => c.id === state.characterId);
   state.awakening = char ? char.awakening.length + 1 : 5;
   state.supports=normalizeMainSupports(state.supports,catalog,char?.characterId);
+  state.staminaSettings=normalizeStaminaSettings(state.staminaSettings);
+  state.staminaSkillPlans=normalizeStaminaSkillPlans(state.staminaSkillPlans);
   state.scenarioChoice=SCENARIO_SKILL_OPTIONS.some(o=>o.id===state.scenarioChoice)?state.scenarioChoice:'auto';
   for (const key of ['supplied','prepared','excluded']) state[key] = Array.isArray(state[key]) ? [...new Set(state[key].filter(x => typeof x === 'string'))] : [];
   if (!state.eventChoices || typeof state.eventChoices !== 'object' || Array.isArray(state.eventChoices)) state.eventChoices = {};

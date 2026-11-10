@@ -4,21 +4,25 @@ import { artwork, escape } from './ui.js';
 export function createTierUI({catalog,getCourse,getCharacterId,onSelect}) {
   const $=id=>document.getElementById(id);
   const dialog=$('tier-dialog'), trigger=$('tier-button');
+  const close=$('close-tier');
   const characters=new Map(catalog.characters.map(c=>[c.id,c]));
-  const courseLabel=c=>c.month+'月 '+c.type+' / '+c.venue+' 芝'+c.distance.toLocaleString()+'m';
+  const courseLabel=c=>c.month+'月 '+c.type+' / '+c.venue+' '+c.surface+c.distance.toLocaleString()+'m';
   const sourceLink=(id,note)=>'<a href="'+escape(TIER_SOURCES[id].url)+'" target="_blank" rel="noopener noreferrer">'+escape(TIER_SOURCES[id].name)+' ↗</a>'+(note?'<span>'+escape(note)+'</span>':'');
+  let returnToPicker=null;
   function card(entry) {
     const char=characters.get(entry.characterId);
     const selected=char.id===getCharacterId();
-    return '<details class="tier-card '+(selected?'tier-card-selected':'')+'" name="tier-character">'+
+    const selectButtons=entry.styles.map(style=>'<button class="tier-select" data-tier-character="'+char.id+'" data-tier-style="'+style+
+      '" aria-label="'+escape(char.characterName+'（'+entry.costume+'）を'+style+'で選ぶ')+'">'+style+'で選ぶ</button>').join('');
+    return '<div class="tier-card '+(selected?'tier-card-selected':'')+'"><details name="tier-character">'+
       '<summary aria-label="'+escape(char.characterName)+'（'+escape(entry.costume)+'）の評価理由・出典">'+
       artwork(char)+'<strong>'+escape(char.characterName)+'</strong><span class="tier-costume">'+escape(entry.costume)+'</span>'+
       '<span class="tier-style">'+entry.styles.join(' / ')+(selected?' · 選択中':'')+'</span><span class="tier-more">理由・出典 <span aria-hidden="true">＋</span></span></summary>'+
       '<div class="tier-card-detail"><p class="tier-full-title">'+escape(char.title)+'</p><p>'+escape(entry.reason)+'</p>'+
       '<p class="tier-caution">'+escape(entry.caution)+'</p>'+(entry.mixed?'<span class="tier-mixed">資料間で評価差あり</span>':'')+(entry.limitedEvidence?'<span class="tier-mixed">比較資料が少ない候補</span>':'')+
       '<ul class="tier-opinions">'+entry.opinions.map(o=>'<li>'+sourceLink(o.source,o.note)+'</li>').join('')+'</ul>'+
-      entry.styles.map(style=>'<button class="tier-select" data-tier-character="'+char.id+'" data-tier-style="'+style+'">'+style+'で本育成に選ぶ</button>').join('')+
-      '</div></details>';
+      (returnToPicker?'':selectButtons)+'</div></details>'+
+      (returnToPicker?'<div class="tier-quick-select">'+selectButtons+'</div>':'')+'</div>';
   }
   function renderTrigger() {
     const c=getCourse(),board=getCourseTier(c);
@@ -44,7 +48,7 @@ export function createTierUI({catalog,getCourse,getCharacterId,onSelect}) {
     $('tier-content').innerHTML='<div class="tier-intro"><div class="tier-meta"><span>'+board.entries.length+'衣装 · '+board.sourceIds.length+
       '資料</span><span>確認 '+TIER_VERIFIED_AT.replaceAll('-','.')+' · 暫定</span></div>'+
       '<p class="tier-editorial">note 2名＋ウマ娘ラボを比較したUMAPLANの編集評価。同Tierは順不同。</p></div>'+
-      '<table class="tier-table"><caption>顔アイコンを押すと、評価理由・出典・本育成への選択を表示</caption><tbody>'+
+      '<table class="tier-table"><caption>'+(returnToPicker?'作戦のボタンで本育成にセット。顔アイコンで評価理由と出典を表示。':'顔アイコンを押すと、評価理由・出典・本育成への選択を表示')+'</caption><tbody>'+
       TIER_ORDER.map(tier=>'<tr class="tier-row tier-row-'+tier.toLowerCase()+'"><th scope="row"><strong>'+tier+'</strong><span>'+TIER_LABELS[tier]+
         '</span></th><td><div class="tier-cards">'+board.entries.filter(e=>e.tier===tier).map(card).join('')+'</div></td></tr>').join('')+
       '</tbody></table><div class="tier-bottom"><p class="tier-disagreement">'+escape(board.context)+' '+escape(board.disagreement)+
@@ -52,8 +56,21 @@ export function createTierUI({catalog,getCourse,getCharacterId,onSelect}) {
       board.sourceIds.map(id=>{const s=TIER_SOURCES[id];return '<div>'+sourceLink(id)+'<small>'+escape(s.title)+'</small><small>公開 '+escape(s.publishedAt)+' / 内容の基準日 '+escape(s.contentAsOf)+' / '+escape(s.scope)+'</small><p>'+escape(s.note)+'</p></div>';}).join('')+
       '</details></div>';
   }
-  trigger.addEventListener('click',()=>{renderDialog();dialog.showModal();});
-  $('close-tier').addEventListener('click',()=>dialog.close());
+  function open(onBack=null) {
+    returnToPicker=onBack;
+    close.textContent=onBack?'一覧に戻る':'×';
+    close.className=onBack?'outline-button':'close-button';
+    close.setAttribute('aria-label',onBack?'ウマ娘の一覧に戻る':'Tier表を閉じる');
+    renderDialog();
+    dialog.showModal();
+  }
+  trigger.addEventListener('click',()=>open());
+  close.addEventListener('click',()=>dialog.close());
+  dialog.addEventListener('close',()=>{
+    const back=returnToPicker;
+    returnToPicker=null;
+    back?.();
+  });
   dialog.addEventListener('click',event=>{
     const button=event.target.closest('[data-tier-character]');
     if(button) {
@@ -61,12 +78,15 @@ export function createTierUI({catalog,getCourse,getCharacterId,onSelect}) {
       const entry=board?.entries.find(e=>e.characterId===Number(button.dataset.tierCharacter));
       if(entry&&entry.styles.includes(button.dataset.tierStyle)) {
         const style=button.dataset.tierStyle;
+        const fromPicker=Boolean(returnToPicker);
+        returnToPicker=null;
         dialog.close();onSelect(entry.characterId,style);
+        if(fromPicker)$('character-picker').focus();
       }
     } else if(event.target===dialog) {
       const r=dialog.getBoundingClientRect();
       if(event.clientX<r.left||event.clientX>r.right||event.clientY<r.top||event.clientY>r.bottom)dialog.close();
     }
   });
-  return {render:renderTrigger};
+  return {render:renderTrigger,open};
 }

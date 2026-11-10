@@ -1,6 +1,7 @@
 import fs from 'node:fs';
 import path from 'node:path';
 import { enrichSupportSkills } from './enrich-support-skills.mjs';
+import { writeStaminaRecoveries } from './build-stamina-recoveries.mjs';
 const root = path.resolve(import.meta.dirname, '..');
 const verifiedAt='2026-10-28';
 const read = name => JSON.parse(fs.readFileSync(path.join(root, 'research', name), 'utf8').replace(/^\uFEFF/, ''));
@@ -46,4 +47,5 @@ const catalog = { retrievedAt: verifiedAt, sources: { database: 'https://gametor
 enrichSupportSkills(catalog,rawSkills);
 fs.mkdirSync(path.join(root, 'dist', 'data'), { recursive: true });
 fs.writeFileSync(path.join(root, 'dist', 'data', 'catalog.json'), JSON.stringify(catalog));
+writeStaminaRecoveries(rawSkills);
 console.log(`Catalog: ${characters.length} characters, ${supports.length} supports, ${uniqueSkills.length} skills; ${supports.filter(s => s.events.length).length} cards with detailed event choices.`);

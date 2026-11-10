@@ -15,12 +15,13 @@ import { applyMainDeck, changeMainConditions } from './main-deck.js';
 import { loadLiveData, applyLiveData } from './live-data.js';
 import { planLineageRotations, exportRotation } from './race-planner.js';
 import {scenarioChoiceHTML} from './scenario-ui.js';
+import { createStaminaUI } from './stamina-ui.js';
 
 const $ = id => document.getElementById(id);
 const escape = v => String(v ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const STORE = 'umaplan.v1';
 const statusLabels = { factor:'白因子で補う候補', inheritance:'親から継承', available:'編成から取得候補', manual:'別ルートで取得', 'own-unique':'本体固有・継承不要', 'event-check':'イベント条件を確認', incompatible:'同キャラの継承不可' };
-let catalog, state, analysis, factorUI, lineageUI, tierUI, supportUsage;
+let catalog, state, analysis, factorUI, lineageUI, tierUI, staminaUI, supportUsage;
 let view = 'factor', category = 'すべて', priorityFilter = 'all', query = '', showExcluded = false;
 let picker = { kind:'character', slot:0, type:'すべて', context:'main' };
 let toastTimer;
@@ -42,7 +43,7 @@ function render() {
   analysis = analyze(state, catalog);
   const refreshed=refreshSavedFarmingPlans(state,analysis,catalog);
   if(refreshed!==state){state=refreshed;persist();}
-  renderCourses(); renderSetup(); renderResults(); renderSaved(); factorUI?.render(); tierUI?.render();
+  renderCourses(); renderSetup(); renderResults(); renderSaved(); factorUI?.render(); tierUI?.render(); staminaUI?.render();
 }
 async function refreshLiveData(){
   if(refreshing||!catalog)return;
@@ -167,6 +168,7 @@ function openPicker(kind,slot=0,context='main') {
   picker = {kind,slot,type:'すべて',context,distance:context==='main'?(analysis.course.distanceType??'すべて'):'すべて',style:context==='main'?state.style:'すべて',dirtOnly:context==='main'&&analysis.course.surface==='ダート',allUsage:context!=='main'};
   $('picker-title').textContent = `${context==='main'?'本育成':'因子周回'}：${kind === 'character' ? 'ウマ娘を選択' : `サポート ${slot+1} を選択`}`;
   $('picker-eyebrow').textContent = kind === 'character' ? 'SELECT TRAINEE' : 'BUILD YOUR DECK';
+  $('picker-tier-button').hidden=kind!=='character'||context!=='main';
   $('picker-search').value = '';
   renderPicker(); $('picker-dialog').showModal(); $('picker-search').focus();
 }
@@ -236,7 +238,7 @@ document.addEventListener('click', event => {
   }
   else if (d.supplied) { update({supplied:toggle(state.supplied,d.supplied)});toast('取得予定を更新しました。'); }
   else if (d.excluded) update({excluded:toggle(state.excluded,d.excluded)});
-  else if (d.loadPlan !== undefined) {const saved=state.plans[Number(d.loadPlan)];if(saved)update({...saved.state,mainDeck:{...saved.state.mainDeck,mode:'manual'},plans:state.plans},{preserve:true});toast('保存した編成を読み込みました。');}
+  else if (d.loadPlan !== undefined) {const saved=state.plans[Number(d.loadPlan)];if(saved)update({staminaSettings:{},staminaSkillPlans:{},...saved.state,mainDeck:{...saved.state.mainDeck,mode:'manual'},plans:state.plans},{preserve:true});toast('保存した編成を読み込みました。');}
   else if (d.deletePlan !== undefined) update({plans:state.plans.filter((_,i)=>i!==Number(d.deletePlan))});
 });
 document.addEventListener('change', event => {
@@ -247,6 +249,14 @@ document.addEventListener('change', event => {
   else if(target.dataset.prepared)update({prepared:toggle(state.prepared,target.dataset.prepared)});
 });
 $('character-picker').addEventListener('click',()=>openPicker('character'));
+$('picker-tier-button').addEventListener('click',()=>{
+  const dialog=$('picker-dialog');
+  dialog.close();
+  tierUI.open(()=>{
+    dialog.showModal();
+    $('picker-tier-button').focus();
+  });
+});
 $('main-deck-apply').addEventListener('click',()=>{update({},{force:true});toast('現在の推奨編成をセットしました。');});
 $('refresh-data').addEventListener('click',refreshLiveData);
 $('skill-search').addEventListener('input',e=>{query=e.target.value;renderResults();});
@@ -261,7 +271,7 @@ $('download-checklist').addEventListener('click',()=>download('umaplan-checklist
 $('save-plan').addEventListener('click',()=>{const char=analysis.index.characters.get(state.characterId);const {plans,...snapshot}=state;const label=`${analysis.course.month}月 ${analysis.course.venue??'未定'} / ${char?.characterName??'キャラ未選択'} / ${state.style}`;update({plans:[{label,state:snapshot},...plans].slice(0,20)});toast('プランを保存しました（最大20件）。');});
 $('export-json').addEventListener('click',()=>download('umaplan-plans.json',JSON.stringify({app:'umaplan',version:2,state},null,2),'application/json'));
 $('import-json').addEventListener('click',()=>$('json-file').click());
-$('json-file').addEventListener('change',async event=>{const file=event.target.files[0];if(!file)return;try{if(file.size>3_000_000)throw new Error('large');const raw=JSON.parse(await file.text());if(raw.app!=='umaplan'||![1,2].includes(raw.version)||!raw.state)throw new Error('format');update({...raw.state,mainDeck:{...raw.state.mainDeck,mode:'manual'}},{preserve:true});toast('保存した編成を読み込みました。');}catch{toast('UMAPLANで書き出した有効なJSONを選んでください。');}finally{event.target.value='';}});
+$('json-file').addEventListener('change',async event=>{const file=event.target.files[0];if(!file)return;try{if(file.size>3_000_000)throw new Error('large');const raw=JSON.parse(await file.text());if(raw.app!=='umaplan'||![1,2].includes(raw.version)||!raw.state)throw new Error('format');update({staminaSettings:{},staminaSkillPlans:{},...raw.state,mainDeck:{...raw.state.mainDeck,mode:'manual'}},{preserve:true});toast('保存した編成を読み込みました。');}catch{toast('UMAPLANで書き出した有効なJSONを選んでください。');}finally{event.target.value='';}});
 $('reset-plan').addEventListener('click',()=>{update({...structuredClone(DEFAULT_STATE),courseId:state.courseId,plans:state.plans});toast('現在の編成をリセットしました。保存プランは保持しています。');});
 $('sample-button').addEventListener('click',()=>{update({characterId:107601,style:'差し',eventChoices:{},supplied:[],prepared:[],excluded:[]},{force:true});toast('操作例を入力しました。イベントの選択予定も設定できます。');});
 for(const id of ['picker-dialog','info-dialog'])$(id).addEventListener('click',event=>{if(event.target===$(id)){const rect=$(id).getBoundingClientRect();if(event.clientX<rect.left||event.clientX>rect.right||event.clientY<rect.top||event.clientY>rect.bottom)$(id).close();}});
@@ -282,6 +292,7 @@ async function boot() {
     state=applyMainDeck(state,catalog,MAIN_DECK_GUIDE);persist();
     factorUI=createFactorUI({catalog,getState:()=>state,update,openPicker});
     lineageUI=createLineageUI({catalog,getState:()=>state,update,openPicker,openFactor:name=>factorUI.open(name)});
+    staminaUI=createStaminaUI({getState:()=>state,getAnalysis:()=>analysis,onChange:patch=>{state={...state,...patch};persist();}});
     tierUI=createTierUI({catalog,getCourse:()=>analysis.course,getCharacterId:()=>state.characterId,onSelect:(characterId,style)=>{
       const old=state.supports.filter(Boolean).length;
       update({characterId,style},{force:true});
