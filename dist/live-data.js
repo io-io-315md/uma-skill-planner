@@ -1,4 +1,4 @@
-import { COURSES, RECOMMENDATIONS, SOURCES, STYLES, LIVE_METADATA } from './recommendations.js';
+import { COURSES, RECOMMENDATIONS, SOURCES, STYLES, LIVE_METADATA, VERIFIED_AT } from './recommendations.js';
 import { MAIN_DECK_GUIDE } from './main-deck-data.js';
 import { PRIORITY_RULES } from './priorities.js';
 import {FIXED_SUPPORT_ID} from './deck-rules.js';
@@ -7,6 +7,7 @@ const validDate=s=>typeof s==='string'&&/^\d{4}-\d{2}-\d{2}$/.test(s)&&Number.is
 const demand=(ok,label)=>{if(!ok)throw new Error(`Invalid planner data: ${label}`);};
 export function validateLiveData(raw,catalog){
   demand(raw?.schemaVersion===1&&typeof raw.revision==='string'&&raw.revision.length<100&&validDate(raw.verifiedAt),'version');
+  demand(raw.verifiedAt>=VERIFIED_AT,'outdated planner data');
   demand(Array.isArray(raw.courses)&&raw.courses.length>0&&raw.courses.length<=30,'courses');
   const ids=new Set(),skills=new Set(catalog.skills.map(s=>s.name)),cards=new Map(catalog.supports.map(c=>[c.id,c]));
   for(const c of raw.courses){

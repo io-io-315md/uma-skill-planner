@@ -9,8 +9,8 @@ import { skillMatchesRace } from '../dist/support-usage.js';
 const catalog=JSON.parse(fs.readFileSync(new URL('../dist/data/catalog.json',import.meta.url)));
 const main=patch=>normalizeState({characterId:107601,style:'差し',...patch},catalog);
 
-test('11・12月の4脚質でSSR6枠を自動設定し、自前吾妻・レンタル位置・併用制限を守る',()=>{
-  for(const courseId of ['2026-11-loh','2026-12-cm'])for(const style of STYLES){
+test('12月・1月の4脚質でSSR6枠を自動設定し、自前吾妻・レンタル位置・併用制限を守る',()=>{
+  for(const courseId of ['2026-12-cm','2027-01-cm'])for(const style of STYLES){
     const state=main({courseId,style}),before=structuredClone(state),p=applyMainDeck(state,catalog);
     assert.deepEqual(state,before);assert.equal(p.mainDeck.mode,'auto');assert.equal(p.mainDeck.status,'reviewed');
     assert.equal(p.supports.length,6);assert.equal(p.supports[5],30323);assert.notEqual(p.supports[4],30323);
@@ -67,8 +67,8 @@ test('準備チェックだけの変更では手動編成を上書きせず、�
   const base=main({mainDeck:{mode:'manual'},supports:[null,null,null,null,null,30323]});
   const check=changeMainConditions(base,{prepared:['秋ウマ娘○']},catalog);
   assert.deepEqual(check.supports,base.supports);assert.equal(check.mainDeck.mode,'manual');
-  const changed=changeMainConditions(check,{courseId:'2026-12-cm'},catalog);
-  assert.equal(changed.mainDeck.mode,'auto');assert.ok(changed.mainDeck.sourceIds.includes('december'));
+  const changed=changeMainConditions(check,{courseId:'2027-01-cm'},catalog);
+  assert.equal(changed.mainDeck.mode,'auto');assert.ok(changed.mainDeck.sourceIds.includes('january'));
   assert.ok(analyze(changed,catalog).rows.some(r=>r.name==='冬ウマ娘○'));assert.ok(!analyze(changed,catalog).rows.some(r=>r.name==='秋ウマ娘○'));
 });
 test('コース詳細未発表のイベントは暫定編成とし、コース別スキルを捏造しない',()=>{

@@ -47,12 +47,12 @@ export function createTierUI({catalog,getCourse,getCharacterId,onSelect}) {
     }
     $('tier-content').innerHTML='<div class="tier-intro"><div class="tier-meta"><span>'+board.entries.length+'衣装 · '+board.sourceIds.length+
       '資料</span><span>確認 '+TIER_VERIFIED_AT.replaceAll('-','.')+' · 暫定</span></div>'+
-      '<p class="tier-editorial">note 2名＋ウマ娘ラボを比較したUMAPLANの編集評価。同Tierは順不同。</p></div>'+
+      '<p class="tier-editorial">'+escape(board.editorial)+'</p></div>'+
       '<table class="tier-table"><caption>'+(returnToPicker?'作戦のボタンで本育成にセット。顔アイコンで評価理由と出典を表示。':'顔アイコンを押すと、評価理由・出典・本育成への選択を表示')+'</caption><tbody>'+
-      TIER_ORDER.map(tier=>'<tr class="tier-row tier-row-'+tier.toLowerCase()+'"><th scope="row"><strong>'+tier+'</strong><span>'+TIER_LABELS[tier]+
+      TIER_ORDER.filter(tier=>board.entries.some(entry=>entry.tier===tier)).map(tier=>'<tr class="tier-row tier-row-'+tier.toLowerCase()+'"><th scope="row"><strong>'+tier+'</strong><span>'+TIER_LABELS[tier]+
         '</span></th><td><div class="tier-cards">'+board.entries.filter(e=>e.tier===tier).map(card).join('')+'</div></td></tr>').join('')+
       '</tbody></table><div class="tier-bottom"><p class="tier-disagreement">'+escape(board.context)+' '+escape(board.disagreement)+
-      '</p><details class="tier-sources"><summary>参照した攻略情報・公開日（'+board.sourceIds.length+'資料）</summary><p>今回の開催を対象とする公開記事のみを参照。更新日の新しさだけで採用せず、本文の対象・衣装を確認。自動更新ではありません。</p>'+
+      '</p><details class="tier-sources"><summary>参照した攻略情報・公開日（'+board.sourceIds.length+'資料）</summary><p>本文の対象コース・距離・衣装を確認。距離全体の性能評価を用いた暫定表は、表の説明に明記しています。</p>'+
       board.sourceIds.map(id=>{const s=TIER_SOURCES[id];return '<div>'+sourceLink(id)+'<small>'+escape(s.title)+'</small><small>公開 '+escape(s.publishedAt)+' / 内容の基準日 '+escape(s.contentAsOf)+' / '+escape(s.scope)+'</small><p>'+escape(s.note)+'</p></div>';}).join('')+
       '</details></div>';
   }

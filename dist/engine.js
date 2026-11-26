@@ -149,18 +149,20 @@ export function analyze(state, catalog, { purpose='main' }={}) {
     const available = skill ? routes.get(skill.id) ?? [] : [];
     const goldRoutes = gold ? routes.get(gold.id) ?? [] : [];
     const manual = state.supplied.includes(r.name);
+    const nativeAcceleration = char?.evolutions.find(e=>(r.nativeAccelerationIds??[]).includes(e.new));
     const excluded = state.excluded.includes(r.name);
     let status = 'factor';
     if (r.inherited) status = ownUnique ? 'own-unique' : sameCharacter ? 'incompatible' : 'inheritance';
+    else if (nativeAcceleration) status = 'native-acceleration';
     else if (manual) status = 'manual';
     else if (available.length || goldRoutes.length) status = [...available, ...goldRoutes].every(a => a.kind === 'event-unverified') ? 'event-check' : 'available';
     const alternateEvents=!r.inherited&&status==='factor'?state.supports.flatMap(id=>{const s=index.supports.get(id);return(s?.events??[]).filter(e=>e.selection==='single').flatMap(e=>e.choices.filter(c=>c.id!==resolvedEventChoice(e,state,index,'main')?.id&&c.skills.some(id=>lowerClosure(id,index).includes(skill?.id))).map(c=>({supportId:s.id,label:`${s.name}：${c.label}`})));}):[];
-    return { ...r, ...resolvePriority(r, course.id, state.style), skillId: skill?.id, goldId: gold?.id, ownerId, ownerName: owner?.name, status, routes: available, goldRoutes, goldMissing: !!gold && !goldRoutes.length, ownUnique, sameCharacter, excluded, prepared: state.prepared.includes(r.name), note: r.courseNotes?.[course.id] ?? '', factorEligible: !r.inherited && skill?.rarity === 1 && skill.id < 900000, alternateEvents, factorReason:alternateEvents.length?'本育成で選ぶイベント択では取らないため、因子で補う。':'本育成の自前スキル・サポート編成に取得ルートがないため。' };
+    return { ...r, ...resolvePriority(r, course.id, state.style), skillId: skill?.id, goldId: gold?.id, ownerId, ownerName: owner?.name, status, routes: available, goldRoutes, goldMissing: !nativeAcceleration&&!!gold&&!goldRoutes.length, ownUnique, sameCharacter, excluded, prepared: state.prepared.includes(r.name), note: nativeAcceleration?'自前進化「'+index.skills.get(nativeAcceleration.new)?.name+'」を使う構成。補助加速を追加する場合は重複を確認。':r.courseNotes?.[course.id]??'', factorEligible: !r.inherited && skill?.rarity === 1 && skill.id < 900000, alternateEvents, factorReason:alternateEvents.length?'本育成で選ぶイベント択では取らないため、因子で補う。':'本育成の自前スキル・サポート編成に取得ルートがないため。' };
   }).sort((a,b) => a.priority - b.priority || a.category.localeCompare(b.category, 'ja') || a.name.localeCompare(b.name, 'ja'));
   const active = rows.filter(r => !r.excluded);
   return { course, rows, index, counts: {
     all: active.length,
-    available: active.filter(r => ['available','manual','own-unique','event-check'].includes(r.status)).length,
+    available: active.filter(r => ['available','manual','own-unique','event-check','native-acceleration'].includes(r.status)).length,
     factor: active.filter(r => r.status === 'factor' && r.factorEligible).length,
     inheritance: active.filter(r => r.status === 'inheritance').length,
     gold: active.filter(r => r.goldMissing).length
@@ -174,7 +176,7 @@ export function exportChecklist(state, analysis) {
   for (const [title, pred] of [
     ['白因子で補う候補', r => r.status === 'factor' && r.factorEligible],
     ['親からの継承候補', r => r.status === 'inheritance'],
-    ['編成から入手ルートがある候補', r => ['available','manual','own-unique','event-check'].includes(r.status)],
+    ['編成から入手ルートがある候補', r => ['available','manual','own-unique','event-check','native-acceleration'].includes(r.status)],
     ['金スキルの取得経路を要確認（白因子では取得不可）', r => r.goldMissing]
   ]) {
     lines.push(title);

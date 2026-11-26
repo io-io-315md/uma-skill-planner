@@ -1,10 +1,10 @@
 {
-  "verifiedAt": "2026-10-28",
+  "verifiedAt": "2026-11-26",
   "cards": [
     {
       "id": 30322,
       "source": "https://gametora.com/ja/umamusume/supports/30322-mayano-top-gun",
-      "verifiedAt": "2026-10-28",
+      "verifiedAt": "2026-11-26",
       "events": [
         {
           "id": "evt_30322_random2",
@@ -102,7 +102,7 @@
     {
       "id": 30323,
       "source": "https://gametora.com/ja/umamusume/supports/30323-azuma",
-      "verifiedAt": "2026-10-28",
+      "verifiedAt": "2026-11-26",
       "events": [
         {
           "id": "evt_30323_special4",
@@ -165,7 +165,7 @@
     {
       "id": 10149,
       "source": "https://gametora.com/ja/umamusume/supports/10149-azuma",
-      "verifiedAt": "2026-10-28",
+      "verifiedAt": "2026-11-26",
       "events": [
         {
           "id": "evt_10149_special4",
@@ -228,7 +228,7 @@
     {
       "id": 30321,
       "source": "https://gametora.com/ja/umamusume/supports/30321-duramente",
-      "verifiedAt": "2026-10-28",
+      "verifiedAt": "2026-11-26",
       "events": [
         {
           "id": "evt_30321_random2",
@@ -260,6 +260,103 @@
           "skills": [
             {
               "skillId": 201463
+            }
+          ],
+          "defaultChoiceId": null
+        }
+      ]
+    },
+    {
+      "id": 30324,
+      "source": "https://gametora.com/ja/umamusume/supports/30324-no-reason",
+      "verifiedAt": "2026-11-26",
+      "events": [
+        {
+          "id": "evt_30324_random1",
+          "label": "甘味争奪合戦之巻",
+          "selection": "single",
+          "skills": [],
+          "choices": [
+            {
+              "id": "choice1",
+              "label": "① なんて速さだ……！",
+              "skills": []
+            },
+            {
+              "id": "choice2",
+              "label": "② 凄い、出し惜しみなしの全力だ！｜ありったけ",
+              "skills": [
+                {
+                  "skillId": 201702
+                }
+              ]
+            }
+          ],
+          "defaultChoiceId": null
+        },
+        {
+          "id": "evt_30324_arrows1",
+          "label": "万策尽きてなお",
+          "selection": "all",
+          "skills": [
+            {
+              "skillId": 203621
+            },
+            {
+              "skillId": 204771
+            }
+          ],
+          "defaultChoiceId": null
+        }
+      ]
+    },
+    {
+      "id": 20102,
+      "source": "https://gametora.com/ja/umamusume/supports/20102-stay-gold",
+      "verifiedAt": "2026-11-26",
+      "events": [
+        {
+          "id": "evt_20102_random1",
+          "label": "黄金を探し求めて",
+          "selection": "single",
+          "skills": [],
+          "choices": [
+            {
+              "id": "choice1",
+              "label": "① また次の旅、かな｜直線巧者",
+              "skills": [
+                {
+                  "skillId": 200362
+                }
+              ]
+            },
+            {
+              "id": "choice2",
+              "label": "② 大いなる安らぎ、とか？",
+              "skills": []
+            }
+          ],
+          "defaultChoiceId": null
+        },
+        {
+          "id": "evt_20102_arrows2",
+          "label": "ゆらりぶらり、ままならぬ",
+          "selection": "single",
+          "skills": [],
+          "choices": [
+            {
+              "id": "choice1",
+              "label": "① あまのじゃく的な……？｜間隙を突いて",
+              "skills": [
+                {
+                  "skillId": 203742
+                }
+              ]
+            },
+            {
+              "id": "choice2",
+              "label": "② 一生懸命さが響いたのかも",
+              "skills": []
             }
           ],
           "defaultChoiceId": null

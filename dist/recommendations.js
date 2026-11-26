@@ -1,10 +1,16 @@
-export const VERIFIED_AT = '2026-10-28';
+export const VERIFIED_AT = '2026-11-26';
 export const LIVE_METADATA = {verifiedAt:VERIFIED_AT};
 export const SOURCES = {
   official: { name: 'Cygames｜11月〜4月 対戦レースイベント', url: 'https://x.com/uma_musu/status/2114557891835511008', kind: '2026年10月26日・公式発表' },
   november: { name: 'ウマ娘ラボ｜2026年11月 京都3000m', url: 'https://umamusumelabo.com/event/loh/loh-kyoto3000-202611', kind: '攻略・評価' },
   november2: { name: '神ゲー攻略｜11月LoH攻略', url: 'https://kamigame.jp/umamusume/page/438640407664972073.html', kind: '攻略・評価' },
-  december: { name: 'GameWith｜2026年12月 チャンミ長距離', url: 'https://gamewith.jp/uma-musume/article/show/578925', kind: '攻略・評価' },
+  december: { name: 'ウマ娘ラボ｜2026年12月 中山2500m', url: 'https://umamusumelabo.com/event/champions-meeting/chanmilong-202612', kind: '2026年11月14日・当該開催の攻略' },
+  decemberNote: { name:'れい｜12月チャンミの継承・白因子',url:'https://note.com/umamusume_sui/n/ne59cdcef3341',kind:'2026年11月24日・note' },
+  january: { name:'神ゲー攻略｜2027年1月 東京2400m',url:'https://kamigame.jp/umamusume/page/449353682081829126.html',kind:'2026年11月26日照合・当該開催の攻略' },
+  daringOfficial: { name:'Cygames｜デアリングタクト登場・分岐進化',url:'https://umamusume.jp/news/detail?id=3547',kind:'2026年11月16日・公式発表' },
+  daringLab: { name:'ルネ｜デアリングタクトの性能',url:'https://umamusumelabo.com/chara_support/daringtact',kind:'2026年11月16日・実装後の性能評価' },
+  daringNote: { name:'れい｜デアリングタクトの公開評価',url:'https://note.com/umamusume_sui/n/n5f9038876a4d',kind:'2026年11月18日・note' },
+  noReason: { name:'ルネ｜スタミナノーリーズンの性能',url:'https://umamusumelabo.com/chara_support/noreason-stamina',kind:'2026年11月10日・実装後の性能評価' },
   december2: { name: '神ゲー攻略｜12月チャンミ攻略', url: 'https://kamigame.jp/umamusume/page/443708416242747935.html', kind: '攻略・評価' },
   database: { name: 'GameTora｜スキル・育成キャラ・サポートDB', url: 'https://gametora.com/ja/umamusume', kind: '非公式データベース' },
   mayanoNew: { name:'GameTora｜パワーマヤノのスキル・金3択',url:'https://gametora.com/ja/umamusume/supports/30322-mayano-top-gun',kind:'2026年10月28日照合・日本版データ' },
@@ -28,9 +34,8 @@ export const SOURCES = {
 };
 
 export const COURSES = [
-  { id: '2026-11-loh', month: '11', year: '2026', date: '11月22日〜', type: 'LoH', title: 'リーグ オブ ヒーローズ', venue: '京都', surface: '芝', distance: 3000, distanceType: '長距離', turn: '右・外', season: '秋', weather: 'ランダム', going: 'ランダム', time: '昼', runners: 12, confirmed: true, source: 'november', summary: '直線での終盤加速を軸に、12人立ての順位条件を確認。天候・バ場は固定しない。', caution: 'コーナーで発動する終盤加速は遅れやすく、直線のラストスパート加速を先に検討します。' },
   { id: '2026-12-cm', month: '12', year: '2026', date: '12月下旬', type: 'チャンミ', title: 'チャンピオンズミーティング LONG', venue: '中山', surface: '芝', distance: 2500, distanceType: '長距離', turn: '右・内', season: '冬', weather: '晴', going: '良', time: '昼', runners: 9, confirmed: true, source: 'december', summary: '冬・晴・良の固定条件。直線の終盤加速と、残り400m付近の速度を整理。', caution: '超長距離回復は3000m以上限定で対象外。コーナー加速は有効ですが、最速加速より優先度を下げて検討します。' },
-  { id: '2027-01-cm', month: '01', year: '2027', date: '1月下旬', type: 'チャンミ', title: 'チャンピオンズミーティング CLASSIC',venue:'東京',surface:'芝',distance:2400,distanceType:'中距離',turn:'左',season:'冬',weather:'晴',going:'良',time:'昼',runners:9,confirmed:true,source:'official',basicOnly:true,summary:'発表済みの左・冬・晴・良と、汎用・中距離スキルを掲載。主加速と継承の比較評価は確認中。' },
+  { id: '2027-01-cm', month: '01', year: '2027', date: '1月下旬', type: 'チャンミ', title: 'チャンピオンズミーティング CLASSIC',venue:'東京',surface:'芝',distance:2400,distanceType:'中距離',turn:'左',season:'冬',weather:'晴',going:'良',time:'昼',runners:9,confirmed:true,source:'official',summary:'デアリングタクトの中距離進化と、東京2400mの加速・継承候補を反映。自前加速との重複を見て準備。' },
   { id: '2027-02-loh', month: '02', year: '2027', date: '2月中旬', type: 'LoH', title: 'リーグ オブ ヒーローズ', surface: 'ダート', distanceType: '中距離', confirmed: false },
   { id: '2027-03-cm', month: '03', year: '2027', date: '3月下旬', type: 'チャンミ', title: 'チャンピオンズミーティング MILE', surface: '芝', distanceType: 'マイル', confirmed: false, rule: 'デバフなし' },
   { id: '2027-04-cm', month:'04',year:'2027',date:'4月下旬',type:'チャンミ',title:'チャンピオンズミーティング CLASSIC',surface:'芝',distanceType:'中距離',confirmed:false }
@@ -38,11 +43,23 @@ export const COURSES = [
 export const STYLES = ['逃げ', '先行', '差し', '追込'];
 export const CATEGORIES = ['加速', '速度', '緑スキル', '回復', '継承', '位置取り'];
 
-const rec = (name, category, priority, reason, options = {}) => ({ name, category, priority, reason, courses: ['2026-11-loh', '2026-12-cm'], styles: STYLES, sources: ['november', 'december', 'database'], ...options });
+const rec = (name, category, priority, reason, options = {}) => ({ name, category, priority, reason, courses: ['2026-12-cm'], styles: STYLES, sources: ['december', 'decemberNote', 'database'], ...options });
 const inherited = (name, priority, reason, options = {}) => rec(name, '継承', priority, reason, { inherited: true, ...options });
 
 // 優先度は資料をもとにした編集上の分類。勝率や効果量の計算結果ではない。
 export const RECOMMENDATIONS = [
+  ...['レースの真髄・体','レースの真髄・力','自制心','天才肌','ウマ好み','コーナー巧者○','尻尾上がり','連綿','快速','弧を描いて','序盤巧者','比類なき','遊びはおしまいっ！','スリップストリーム','コーナー回復○','直線回復'].map(name=>rec(name,name.includes('回復')?'回復':name==='自制心'||name==='天才肌'?'緑スキル':'速度',name==='レースの真髄・体'||name==='ウマ好み'?1:2,'東京2400mの汎用候補。自前と編成の取得経路を確認。',{courses:['2027-01-cm'],sources:['january','database']})),
+  ...STYLES.flatMap(style=>['直線○','コーナー○'].map(suffix=>rec(style+suffix,'速度',2,'選択した脚質の基礎速度。',{courses:['2027-01-cm'],styles:[style],sources:['january','database']}))),
+  ...['中距離直線○','中距離コーナー○'].map(name=>rec(name,'速度',1,'東京2400mの距離条件に一致。差しでは第3コーナー速度と合わせて準備。',{courses:['2027-01-cm'],sources:['january','database']})),
+  rec('静寂を裂いて','速度',2,'差しの中盤後半速度。デアリングタクトはワイルドハントを自前で取得。',{courses:['2027-01-cm'],styles:['差し'],gold:'ワイルドハント',sources:['daringLab','daringNote','database']}),
+  rec('好戦的','速度',2,'第3コーナーの中団以降条件。デアリングタクトは覚醒で取得。',{courses:['2027-01-cm'],styles:['差し','追込'],sources:['daringLab','january','database']}),
+  rec('真っ直ぐな走り','速度',2,'差し・中距離の中盤直線速度。ノーリーズンの金スキルで補う候補。',{courses:['2027-01-cm'],styles:['差し'],gold:'ストレートハート',sources:['noReason','database']}),
+  rec('狼煙を上げて','速度',2,'差しの中盤速度。ノーリーズンから出陣を取得する場合は白因子を省略できる。',{courses:['2027-01-cm'],styles:['差し'],gold:'出陣',sources:['noReason','database']}),
+  rec('会心の一歩','加速',2,'最終コーナーの先行・差し加速。デアリングタクトは雪中の松柏との重複を確認。',{courses:['2027-01-cm'],styles:['先行','差し'],gold:'王手',nativeAccelerationIds:[107501211],sources:['january','daringLab','database']}),
+  inherited('黄金を訪ねて',1,'差し・追込の継承進化。自前加速があるデアリングタクトでも中盤速度と追加加速の候補。',{courses:['2027-01-cm'],styles:['差し','追込'],evolvedInheritance:true,ownerId:113501,sources:['january','inheritance']}),
+  inherited('光れ！弾けろ！超新星爆発！',1,'逃げ・先行の継承進化。東京2400mでもラストスパート加速と中盤速度が有効。',{courses:['2027-01-cm'],styles:['逃げ','先行'],evolvedInheritance:true,ownerId:114101,sources:['january','inheritance']}),
+  inherited('セイリオス',2,'残り800mで3〜5位。2400m・人気3位以内の強化条件も確認して選ぶ。',{courses:['2027-01-cm'],styles:['先行','差し','追込'],sources:['january','database']}),
+  inherited('紅焔ギア/LP1211-M',2,'最終コーナー以降の1〜5位。東京2400mでは主加速との重複を見て採用。',{courses:['2027-01-cm'],styles:['先行','差し'],sources:['january','database']}),
   ...['左回り○','冬ウマ娘○','良バ場○','晴れの日○','東京レース場○','根幹距離○'].map((name,i)=>rec(name,'緑スキル',i<2?1:i===2?2:3,'2027年1月の東京芝2400m・左・冬・晴・良の発表条件に一致。基本スキルとして掲載。',{courses:['2027-01-cm'],sources:['official','database']})),
   rec('如才なし','速度',2,'中距離の後半で追い抜こうとするか近寄られる条件。マヤノでは英俊豪傑と機転の組み合わせを選ぶ。',{courses:['2027-01-cm'],gold:'機転',sources:['mayanoNew','mayanoPublicNote']}),
   rec('比類なき','速度',2,'中盤の現在速度を補う汎用候補。マヤノの金スキル「英俊豪傑」から下位白もカバーできる。',{gold:'英俊豪傑',sources:['mayanoNew','mayanoPublicNote']}),
@@ -122,5 +139,5 @@ export const RECOMMENDATIONS = [
   inherited('威風堂々、夢錦！', 2, '総大将スペシャルウィーク。終盤最終コーナーで別スキルを発動する条件。中山で強化。', { ownerId: 100103, courses: ['2026-12-cm'] }),
   inherited('夏雷カスケード！', 2, '水着衣装サトノクラウン。中盤前半で追い抜く条件の速度候補。', { styles: ['差し'], courses: ['2026-11-loh'] }),
   inherited('鋭気のアレグロ', 2, 'ウインバリアシオン。残り400m。追込で中盤以降3回追い抜くと強化。', { styles: ['追込'] }),
-  inherited('Shadow Ancestress', 2, 'ハロウィン衣装エアグルーヴ。中盤後半の速度。12人立てでは1〜6位。', { courses: ['2026-11-loh'], ownerId: 101803 })
-];
+  inherited('Shadow Ancestress', 2, 'ハロウィン衣装エアグルーヴ。中盤後半の速度。9人立てでは1〜5位。', { courses: ['2026-12-cm'], ownerId: 101803,sources:['decemberNote','database'] })
+].map(rule=>({...rule,courses:rule.courses.filter(id=>COURSES.some(course=>course.id===id))})).filter(rule=>rule.courses.length);

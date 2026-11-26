@@ -13,10 +13,12 @@ const storage=()=>{const data=new Map();return {getItem:key=>data.get(key),setIt
 
 test('現在の開催条件・推奨・noteとラボの出典を更新データに含める',()=>{
   const data=validateLiveData(payload,catalog);
-  assert.equal(data.mainDeckGuide.verifiedAt,'2026-10-28');
-  const nov=data.mainDeckGuide.events.find(e=>e.courseId==='2026-11-loh');
-  assert.ok(nov.sourceIds.some(id=>data.sources[id].url.startsWith('https://note.com/')));
-  assert.ok(nov.sourceIds.includes('november'));assert.equal(data.priorityRules['レースの真髄・体'].priority,1);
+  assert.equal(data.mainDeckGuide.verifiedAt,'2026-11-26');
+  const dec=data.mainDeckGuide.events.find(e=>e.courseId==='2026-12-cm');
+  assert.ok(dec.sourceIds.some(id=>data.sources[id].url.startsWith('https://note.com/')));
+  assert.ok(dec.sourceIds.includes('december'));assert.equal(data.priorityRules['レースの真髄・体'].priority,1);
+  assert.ok(!data.courses.some(c=>c.id==='2026-11-loh'));
+  assert.throws(()=>validateLiveData({...payload,verifiedAt:'2026-10-28'},catalog),/outdated/);
 });
 test('起動時の取得はキャッシュを回避し、取得成功時だけ更新データを保存する',async()=>{
   const saved=storage();let request;

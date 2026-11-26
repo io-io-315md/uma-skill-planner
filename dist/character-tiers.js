@@ -1,93 +1,51 @@
-// 執筆者本人の当該開催向け公開情報を比較した編集評価。実測勝率ではない。
-export const TIER_VERIFIED_AT = '2026-10-28';
+export const TIER_VERIFIED_AT = '2026-11-26';
 export const TIER_ORDER = ['S', 'A', 'B'];
-export const TIER_LABELS = { S:'突出した最有力', A:'有力候補', B:'編成・条件次第' };
+export const TIER_LABELS = { S:'最有力', A:'有力候補', B:'編成・条件次第' };
 export const TIER_SOURCES = {
-  kyotoDaiwaLab:{name:'ルネ｜ウマ娘ラボ',courseId:'2026-11-loh',platform:'blog',publishedAt:'2026-10-25',contentAsOf:'2026-10-25',title:'駿大祭ダイワスカーレットの評価',url:'https://umamusumelabo.com/chara_support/dasuka-suntaisai',scope:'2026年11月LoHを含む長距離・逃げ',note:'長距離逃げの有力評価と、11月の相方に関する留保を参照。'},
-  kyotoNewNeko:{name:'Neko長明｜note',courseId:'2026-11-loh',platform:'note',publishedAt:'2026-10-25',contentAsOf:'2026-10-25',title:'ぱかライブの発表まとめとLoH攻略',url:'https://note.com/neko_chomei/n/nec35983fdc59',scope:'2026年11月LoH・新衣装と編成環境',note:'新ダスカは一級線だが単独覇権ではないとの評価、逃げの組み合わせを公開部分で比較。'},
-  kyotoLab: {
-    name:'ルネ｜ウマ娘ラボ', courseId:'2026-11-loh', platform:'blog', publishedAt:'2026-10-14', contentAsOf:'2026-10-14',
-    title:'11月LoH・京都3000mの必須知識とおすすめウマ娘',
-    url:'https://umamusumelabo.com/event/loh/loh-kyoto3000-202611',
-    scope:'2026年11月LoH・京都芝3000m',
-    note:'6衣装のおすすめ度と先行中心の環境評価を参照。'
-  },
-  kyotoNeko: {
-    name:'Neko長明｜note', courseId:'2026-11-loh', platform:'note', publishedAt:'2026-10-03', contentAsOf:'2026-10-03',
-    title:'ウマ娘、１１月LoHの先行を考える',
-    url:'https://note.com/neko_chomei/n/nd60a8bf6f5d4',
-    scope:'2026年11月LoH・先行比較',
-    note:'公開部分の本育成キャラ比較を参照。順位条件による不発と安定性を重視。親候補の表とは区別し、有料部分は使用しない。'
-  },
-  kyotoMammoth: {
-    name:'20マンモス｜note', courseId:'2026-11-loh', platform:'note', publishedAt:'2026-10-07', contentAsOf:'2026-10-07',
-    title:'長距離リグヒ(2026年11月)メモ',
-    url:'https://note.com/200000is/n/ne3b44f91b8a0',
-    scope:'2026年11月LoH・京都芝3000m',
-    note:'強そうなウマの候補と覚醒Lv7マックイーンへの言及を参照。候補間の順位付けはなく、新シナリオ予想は確定情報として使わない。'
-  }
+  kyotoLab:{name:'ルネ｜ウマ娘ラボ（過去開催）',courseId:'2026-11-loh',platform:'blog',publishedAt:'2026-10-14',contentAsOf:'2026-10-14',title:'11月LoH・京都3000m',url:'https://umamusumelabo.com/event/loh/loh-kyoto3000-202611',scope:'過去開催の資料',note:'11月ページの終了に伴い現在のTier判定には使わない。'},
+  decemberLab:{name:'ルネ｜ウマ娘ラボ',courseId:'2026-12-cm',platform:'blog',publishedAt:'2026-11-14',contentAsOf:'2026-11-14',title:'12月チャンミLONG・中山芝2500m',url:'https://umamusumelabo.com/event/champions-meeting/chanmilong-202612',scope:'2026年12月・中山芝2500m',note:'8衣装のコース評価と、逃げ牽引・先行差しの条件を参照。'},
+  decemberKami:{name:'神ゲー攻略｜12月チャンミ',courseId:'2026-12-cm',platform:'site',publishedAt:'2026-10-24',contentAsOf:'2026-11-26',title:'2026年12月チャンミ攻略とキャラTier',url:'https://kamigame.jp/umamusume/page/445903465747611299.html',scope:'2026年12月・中山芝2500m',note:'初公開10月24日、11月26日更新。現在の開催向けTierと育成条件を参照。'},
+  decemberKeale:{name:'KealeSmith｜note',courseId:'2026-12-cm',platform:'note',publishedAt:'2026-11-04',contentAsOf:'2026-11-04',title:'12月チャンミ構想・エース候補',url:'https://note.com/y3_127_uma/n/n48e1e15fba15',scope:'2026年12月・中山2500mの採用候補',note:'ルドルフ、シュヴァル、クロノ、通常マックの比較。手持ちに基づく考察として扱う。'},
+  decemberTrainerK:{name:'トレーナーK｜note',courseId:'2026-12-cm',platform:'note',publishedAt:'2026-11-19',contentAsOf:'2026-11-19',title:'12月チャンミ、花嫁カフェの親完成。',url:'https://note.com/uma_tore/n/n7e6b337074eb',scope:'2026年12月の花嫁カフェ・ルドルフ育成',note:'花嫁カフェとルドルフをエースにする実際の因子準備を参照。'},
+  januaryLab:{name:'ルネ｜ウマ娘ラボ',courseId:'2027-01-cm',platform:'blog',publishedAt:'2026-11-16',contentAsOf:'2026-11-16',title:'デアリングタクトの性能解説',url:'https://umamusumelabo.com/chara_support/daringtact',scope:'実装後・1月チャンミを含む中距離',note:'差し最上位の評価、アーモンドアイとの比較と1月への言及を参照。'},
+  januaryRei:{name:'れい｜note',courseId:'2027-01-cm',platform:'note',publishedAt:'2026-11-18',contentAsOf:'2026-11-18',title:'デアリングタクトの実装後評価',url:'https://note.com/umamusume_sui/n/n5f9038876a4d',scope:'中距離差し・今後のチャンミ候補',note:'雪中の松柏を評価し、アーモンドアイも比較対象に挙げる公開部分を参照。'}
 };
 const evidence = (source, note) => ({ source, note });
 const entry = (characterId, costume, tier, styles, reason, caution, opinions, options={}) =>
   ({ characterId, costume, tier, styles, reason, caution, opinions, ...options });
 
 export const COURSE_TIERS = {
-  '2026-11-loh': {
+  '2026-12-cm':{
     status:'published',
-    conditions:{venue:'京都',surface:'芝',distance:3000,runners:12,type:'LoH',turn:'右・外',season:'秋',weather:'ランダム',going:'ランダム',time:'昼'},
-    sourceIds:['kyotoLab','kyotoMammoth','kyotoNeko','kyotoDaiwaLab','kyotoNewNeko'],
-    context:'駿大祭実装直後の暫定評価。10月25日のラボとnoteで新衣装ダスカを追加。既存候補は当該開催の公開比較を引き続き参照し、シナリオ変更後の実測順位とは扱わない。',
-    disagreement:'ルドルフはラボで最高評価、Neko長明の先行表ではA。逃げはNeko長明が選択肢として残す一方、より新しいラボ記事は環境に慎重。星評価や先行内の順位を、そのまま総合Tierには置き換えていない。',
+    conditions:{venue:'中山',surface:'芝',distance:2500,runners:9,type:'チャンミ',turn:'右・内',season:'冬',weather:'晴',going:'良',time:'昼'},
+    sourceIds:['decemberLab','decemberKami','decemberKeale','decemberTrainerK'],
+    editorial:'当該開催のラボ・神ゲー攻略とnote 2名を比較した編集評価。同Tierは順不同。',
+    context:'11月26日確認。12月の9人立て・晴・良で評価。追加実装によって更新します。',
+    disagreement:'ダスカは逃げ牽引、ルドルフとカフェは脚質分布で評価が変わります。各資料の星・SS等は候補の強みと条件からS・A・Bへ整理しています。',
     entries:[
-      entry(100903,'駿大祭','A',['逃げ'],'ラボは長距離逃げの最上位、noteは一級線だが覇権級ではないと評価。有力な新候補として追加。','逃げの相方・先行との編成を検討。逃げ全体が先行を上回ったと断定する評価ではない。',[evidence('kyotoDaiwaLab','10/25：11月LoHでも有力、逃げの相方には留保'),evidence('kyotoNewNeko','10/25：一級線の長距離逃げだが、編成によって判断')],{mixed:true}),
-      entry(107703,'ラーメン','S',['先行'],
-        'ラボの最上位評価とnoteの先行Sが一致。自前の終盤加速の安定性を高く評価。',
-        '固有の回復条件を満たす。同キャラのクリスマス衣装からは継承できない。',
-        [evidence('kyotoLab','10/14：おすすめ5/5、先行の最有力候補'),evidence('kyotoNeko','10/3：先行比較表の唯一のS')]),
-      entry(101703,'ハロウィン','A',['先行','差し'],
-        '自前加速と長距離での進化の伸びを評価。最有力とする記事もあるが、先行比較の評価差を残してA。',
-        '緑スキル7種などの条件を整える。noteのAは先行運用の評価で、差しの格付けではない。',
-        [evidence('kyotoLab','10/14：おすすめ5/5、差し・先行の候補'),evidence('kyotoNeko','10/3：先行比較でA'),evidence('kyotoMammoth','10/7：有力候補として言及')],{mixed:true}),
-      entry(101301,'通常','A',['先行'],
-        '覚醒Lv7の強化を評価。ラボとnoteの先行比較がともに有力候補に挙げる。',
-        '最大覚醒での評価。別衣装のマックイーンにはこの評価を適用しない。',
-        [evidence('kyotoLab','10/14：おすすめ4/5、覚醒Lv7を評価'),evidence('kyotoNeko','10/3：先行比較でA'),evidence('kyotoMammoth','10/7：覚醒Lv7の注目候補')]),
-      entry(108902,'水着','A',['先行'],
-        '進化したショーダウンが有効。ラボの推奨とnoteの先行Aが一致する候補。',
-        '回復付き固有を含め、最終的な持久力と取得スキルを編成で整える。',
-        [evidence('kyotoLab','10/14：おすすめ4/5、上位狙いでも候補'),evidence('kyotoNeko','10/3：先行比較でA')]),
-      entry(114101,'通常','A',['先行'],
-        '安定した自前加速をラボが評価。noteの先行Bとの評価差も踏まえてA。',
-        '本人は自身の継承進化を使えない。この制約も含め、手持ちの継承と比較する。',
-        [evidence('kyotoLab','10/14：おすすめ4/5'),evidence('kyotoNeko','10/3：先行比較でB、本人の継承進化制約にも言及')],{mixed:true}),
-      entry(102503,'花嫁','A',['差し'],
-        '差しの有力候補としてラボとnoteが言及。回復と終盤性能を評価する。',
-        'ラボは7月中山3600mより評価を抑えている。過去開催の強さをそのまま流用しない。',
-        [evidence('kyotoLab','10/14：おすすめ4/5、差しの有力候補'),evidence('kyotoMammoth','10/7：有力候補として言及')]),
-      entry(106803,'新衣装・赤','B',['逃げ'],
-        'noteでは猫マヤノと並ぶ長距離の逃げ候補。先行以外の編成を検討する場合に。',
-        '新しいラボ記事は逃げ全体に慎重。上位先行と同等の安定性が確認されたという評価ではない。',
-        [evidence('kyotoNeko','10/3：長距離の有力な逃げ2人の一人'),evidence('kyotoLab','10/14：個別採点はなく、逃げ全体には慎重')],{mixed:true}),
-      entry(102403,'ハロウィン','B',['逃げ'],
-        '複数のnoteが長距離の逃げ候補として挙げる。逃げ編成を用意する場合の選択肢。',
-        '本人のパワーマヤノをサポカに編成できない。新パワー枠を使う他の逃げ候補との比較が必要。',
-        [evidence('kyotoNeko','10/3：長距離の有力な逃げ2人の一人'),evidence('kyotoMammoth','10/7：有力候補として言及'),evidence('kyotoLab','10/14：個別採点はなく、逃げ全体には慎重')],{mixed:true}),
-      entry(102303,'メカ','B',['先行'],
-        'noteが中盤固有を理由に候補として挙げる。上位先行を揃えられない場合などに比較。',
-        '候補としての根拠が中心で、上位組と同等という複数者の一致は確認できていない。',
-        [evidence('kyotoMammoth','10/7：中盤固有を評価した候補。順位付けはしていない')],{limitedEvidence:true}),
-      entry(105702,'正月','B',['追込'],
-        'noteが長いスパートを活かす候補として言及。追込を使う場合の検討枠。',
-        '今回の公開資料では比較評価が少ない。先行上位と同等の安定性が示されたという意味ではない。',
-        [evidence('kyotoMammoth','10/7：固有を評価した候補。順位付けはしていない')],{limitedEvidence:true})
+      entry(100903,'駿大祭','S',['逃げ'],'大逃げ牽引を組み合わせる有力な逃げエース。','相方・出遅れ対策・前方維持まで含めて編成。',[evidence('decemberLab','11/14：最上位の逃げ候補'),evidence('decemberKami','11/26：上位評価、出遅れ対策を重視')]),
+      entry(107703,'ラーメン','S',['先行'],'自前加速と中盤・終盤の進化を両資料が高く評価。','回復3回の条件を整える。同キャラのクリスマス固有は継承不可。',[evidence('decemberLab','11/14：先行の最有力候補'),evidence('decemberKami','11/26：TierSS、安定性を評価')]),
+      entry(101703,'ハロウィン','S',['先行','差し'],'自前加速が強み。noteでも採用の中心に据える候補。','緑7種を準備。神ゲーは先行の安定性を評価。',[evidence('decemberLab','11/14：先行・差しで高評価'),evidence('decemberKami','11/26：TierSS、先行推奨'),evidence('decemberKeale','11/4：採用確定枠'),evidence('decemberTrainerK','11/19：エース枠')]),
+      entry(102503,'花嫁','A',['差し'],'回復と進化加速を持つ差しの有力候補。','逃げが多い対面では展開を確認。',[evidence('decemberLab','11/14：差しの有力候補'),evidence('decemberTrainerK','11/19：エースとして親を作成')],{mixed:true}),
+      entry(114101,'通常','A',['先行'],'自前進化の回復を含めて持久力を組みやすい。','自身の継承進化は使えないため親の組合せを変更。',[evidence('decemberLab','11/14：先行の候補')],{limitedEvidence:true}),
+      entry(100603,'シンデレラグレイ','A',['先行'],'有馬向けの固有性能を評価した候補。','駿大祭での仕上げやすさを含めて比較。',[evidence('decemberLab','11/14：有馬の特効候補')],{limitedEvidence:true}),
+      entry(113301,'通常','A',['先行'],'有馬向けの先行候補。noteも安定枠として比較。','固有に必要な追い抜きの展開を確認。',[evidence('decemberLab','11/14：上位に次ぐ先行候補'),evidence('decemberKeale','11/4：安定した先行候補')]),
+      entry(108902,'水着','A',['先行'],'進化加速を持つ先行エース候補。','シニア秋の目標が多く、育成日程にも注意。',[evidence('decemberLab','11/14：先行の2番手グループ'),evidence('decemberKeale','11/4：性能を評価、育成日程を留保')]),
+      entry(101301,'通常','B',['先行'],'怪物の条件を満たした時の火力をnoteが評価。','先頭との距離に依存するため、逃げの多い対面を確認。',[evidence('decemberKeale','11/4：怪物の条件次第の候補')],{limitedEvidence:true}),
+      entry(102403,'ハロウィン','B',['逃げ'],'逃げ構成の追加候補。ダスカとの組合せを検討。','本人のパワーマヤノを使えず、編成と対面に依存。',[evidence('decemberKami','11/26：逃げ候補の比較')],{limitedEvidence:true})
     ]
   },
-  '2026-12-cm': {
-    status:'withheld',
-    conditions:{venue:'中山',surface:'芝',distance:2500,runners:9,type:'チャンミ',turn:'右・内',season:'冬',weather:'晴',going:'良',time:'昼'},
-    sourceIds:[],entries:[],
-    pendingReason:'2026年12月の開催を対象にした新しいnoteの比較記事を確認できていないため、Tierの掲載を保留しています。',
-    pendingDetail:'2026年1月の同コース記事や、京都3000mの評価は流用しません。確認日：2026年10月19日。スキル・因子の一覧は引き続き使えます。'
+  '2027-01-cm':{
+    status:'published',partial:true,
+    conditions:{venue:'東京',surface:'芝',distance:2400,runners:9,type:'チャンミ',turn:'左',season:'冬',weather:'晴',going:'良',time:'昼'},
+    sourceIds:['januaryLab','januaryRei'],
+    editorial:'デアタク実装後のラボとnoteで比較できた中距離最上位の2衣装を暫定掲載。',
+    context:'1月の全候補比較は調査中。中距離性能を東京2400mの発動条件に照合した先行掲載です。',
+    disagreement:'距離別性能からの編集評価。今後の対面・追加実装で見直します。',
+    entries:[
+      entry(107501,'通常','S',['差し'],'雪中の松柏の自前加速と固有3回発動を評価。','中距離分岐を選択。本人の賢さ・根性サポカは編成不可。',[evidence('januaryLab','11/16：中距離差しの最上位'),evidence('januaryRei','11/18：中距離分岐を特に高評価')]),
+      entry(112901,'通常','S',['先行'],'両記事がデアタクと比較する中距離の最上位候補。','本人のスピードサポカを使えないため代替編成で評価。',[evidence('januaryLab','11/16：デアタクとの比較対象'),evidence('januaryRei','11/18：強力な既存の中距離候補')])
+    ]
   }
 };
 

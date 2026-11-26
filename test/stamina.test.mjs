@@ -9,7 +9,8 @@ import { planStaminaRecoveries } from '../dist/stamina-skills.js';
 
 const catalog = JSON.parse(fs.readFileSync(new URL('../dist/data/catalog.json', import.meta.url), 'utf8'));
 const index = createIndex(catalog);
-const [kyoto, nakayama, tokyo, pending] = COURSES;
+const [nakayama, tokyo, pending] = COURSES;
+const kyoto={confirmed:true,venue:'京都',surface:'芝',distance:3000,distanceType:'長距離',going:'ランダム'};
 const flat = { confirmed: true, surface: '芝', distance: 1600, going: '良' };
 const baseSettings = { speed: 1000, guts: 800, aptitude: 'A', midCost: 0 };
 
@@ -69,7 +70,7 @@ test('嫁カフェは差しで本体5.5%、継承では1.5%。先行の計算か
   assert.deepEqual(own.events, [{ percent: 5.5, at: 1 / 6 }]);
   assert.equal(recoveryPlan({ characterId: 102503, style: '先行' }).events.length, 0);
 
-  const key = '2026-11-loh:差し:101703';
+  const key = '2026-12-cm:差し:101703';
   const borrowed = recoveryPlan({
     characterId: 101703, style: '差し',
     lineagePlans: { [key]: { nodes: [{ characterId: 102503 }, {}, { characterId: 101102 }] } },
@@ -80,7 +81,7 @@ test('嫁カフェは差しで本体5.5%、継承では1.5%。先行の計算か
 });
 
 test('下位・金・進化を同じ択にし、別の進化を選んでも重複計上しない', () => {
-  const key = '2026-11-loh:先行:107703';
+  const key = '2026-12-cm:先行:107703';
   const original = recoveryPlan({ characterId: 107703, style: '先行' });
   const group = original.rows.find(row => row.groupId === 203731);
   assert.deepEqual(new Set(group.options.map(option => option.id)), new Set([203731, 203732, 107703111]));
@@ -93,7 +94,7 @@ test('下位・金・進化を同じ択にし、別の進化を選んでも重�
 });
 
 test('50%の継承固有は早発扱いせず、距離限定の回復分岐をコースで切り替える', () => {
-  const key = '2026-11-loh:先行:107703';
+  const key = '2026-12-cm:先行:107703';
   const plan = recoveryPlan({
     characterId: 107703, style: '先行',
     staminaSkillPlans: { [key]: { inherited: [900761], early: [900761] } },
@@ -102,7 +103,10 @@ test('50%の継承固有は早発扱いせず、距離限定の回復分岐を�
   assert.equal(inherited.chosen.percent, 3.5);
   assert.ok(inherited.at >= 0.5);
   assert.equal(inherited.chosen.earlyAt, null);
-  const tidebreaker = patch => recoveryPlan({ characterId: 108902, style: '先行', ...patch }).rows.find(row => row.groupId === 110891);
-  assert.equal(tidebreaker({}).chosen.percent, 5.5);
-  assert.equal(tidebreaker({ courseId: nakayama.id }), undefined);
+  const tidebreaker = course => {
+    const state=normalizeState({characterId:108902,style:'先行'},catalog);
+    return planStaminaRecoveries(state,{course,index},state.staminaSettings,lineagePlanKey(state)).rows.find(row=>row.groupId===110891);
+  };
+  assert.equal(tidebreaker(kyoto).chosen.percent, 5.5);
+  assert.equal(tidebreaker(nakayama), undefined);
 });

@@ -3,7 +3,7 @@ import path from 'node:path';
 import { enrichSupportSkills } from './enrich-support-skills.mjs';
 import { writeStaminaRecoveries } from './build-stamina-recoveries.mjs';
 const root = path.resolve(import.meta.dirname, '..');
-const verifiedAt='2026-10-28';
+const verifiedAt='2026-11-26';
 const read = name => JSON.parse(fs.readFileSync(path.join(root, 'research', name), 'utf8').replace(/^\uFEFF/, ''));
 const rawSkills = read('gametora-skills.json');
 const rawSkillIndex=new Map(rawSkills.map(s=>[s.id,s]));
@@ -22,7 +22,7 @@ for (const s of hierarchy.values()) if (!ids.has(s.id)) skills.push({ id: s.id, 
 const characters = read('gametora-character-cards.json').filter(c => c.release <= verifiedAt).map(c => ({
   id: c.card_id, characterId: c.char_id, name: `${c.title_jp ?? ''}${c.name_jp}`, characterName: c.name_jp, title: c.title_jp ?? '',
   aptitude: c.aptitude, innate: c.skills_innate ?? [], awakening: c.skills_awakening ?? [], eventSkills: c.skills_event ?? [], unique: c.skills_unique ?? [],
-  evolutions: c.skills_evo ?? [], source: `https://gametora.com/ja/umamusume/characters/${c.url_name}`,
+  evolutions: rawSkills.filter(s=>s.pre_evo?.card_id===c.card_id).map(s=>({new:s.id,old:s.pre_evo.old})), source: `https://gametora.com/ja/umamusume/characters/${c.url_name}`,
   raceDressId: c.costume,
   image: `assets/characters/${c.card_id}.png`, imageSource: `https://uma-cdn.pure-db.com/img/trained_charas/trained_${c.char_id}_${String(c.costume).padStart(6,'0')}_01.png`
 }));

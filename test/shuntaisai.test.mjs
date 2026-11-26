@@ -35,7 +35,7 @@ test('因子周回はシナリオごとの友人を固定し、SR・Rと赤因�
 });
 
 test('全脚質を5種類・スピード2枚型にし、前方はマヤノ、後方は専用パワーを優先する',()=>{
-  for(const courseId of ['2026-11-loh','2026-12-cm'])for(const style of STYLES){
+  for(const courseId of ['2026-12-cm','2027-01-cm'])for(const style of STYLES){
     const state=main(style,{courseId}),cards=state.supports.map(id=>index.supports.get(id));
     assert.equal(new Set(cards.map(c=>c.type)).size,5);assert.equal(cards.filter(c=>c.type==='speed').length,2);
     assert.equal(state.supports[5],30323);assert.ok(!state.supports.includes(30305));
@@ -102,9 +102,9 @@ test('前シナリオの編成データをキャッシュから再適用せず�
   assert.equal(result.source,'bundled');assert.equal(result.data,null);
 });
 
-test('新ダスカを複数の公開評価で追加し、東京2400の発表と4月の予定も反映する',()=>{
-  const nov=COURSE_TIERS['2026-11-loh'],daiwa=nov.entries.find(e=>e.characterId===100903);
-  assert.equal(daiwa.tier,'A');assert.equal(daiwa.opinions.length,2);assert.ok(nov.sourceIds.includes('kyotoLab'));
+test('12月の新ダスカを複数資料で評価し、東京2400と4月の予定も反映する',()=>{
+  const dec=COURSE_TIERS['2026-12-cm'],daiwa=dec.entries.find(e=>e.characterId===100903);
+  assert.equal(daiwa.tier,'S');assert.equal(daiwa.opinions.length,2);assert.ok(dec.sourceIds.includes('decemberLab'));
   const jan=COURSES.find(c=>c.id==='2027-01-cm');assert.equal(jan.distance,2400);assert.equal(jan.venue,'東京');assert.equal(jan.confirmed,true);
   const rows=analyze(main('先行',{courseId:jan.id}),catalog).rows;
   assert.ok(rows.some(r=>r.name==='左回り○'));assert.ok(!rows.some(r=>r.name==='右回り○'||r.name==='直感力'));

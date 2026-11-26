@@ -45,7 +45,7 @@ test('本育成と周回の編成・イベント択・取得チェックを別�
  const updated=normalizeState({...state,farmingPlans:{[key]:p}},catalog);
  assert.deepEqual(updated.supports,before.supports);assert.deepEqual(updated.eventChoices,before.eventChoices);
  assert.deepEqual(updated.prepared,[]);assert.deepEqual(updated.farmingPlans[key].learned,[focus.name]);
- assert.notEqual(key,factorPlanKey({...state,courseId:'2026-12-cm'},focus.name));
+ assert.notEqual(key,factorPlanKey({...state,courseId:'2027-01-cm'},focus.name));
 });
 test('継承固有は所有する衣装を周回キャラにし、同キャラサポートを入れない',()=>{
  const state=main({}),a=analyze(state,catalog),focus=find(a,'黄金を訪ねて');

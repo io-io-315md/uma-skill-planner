@@ -13,7 +13,7 @@ const plan=suggestLineagePlan(state,analysis,catalog),result=planLineageRotation
 const character=id=>catalog.characters.find(c=>c.characterId===id);
 
 test('全育成ウマにGameToraの目標プランがあり、共通GⅠの開催年月を保持する',()=>{
-  assert.equal(RACE_DATA.verifiedAt,'2026-10-21');
+  assert.equal(RACE_DATA.verifiedAt,'2026-11-26');
   for(const c of catalog.characters)assert.ok(RACE_DATA.goals[c.characterId]?.length,c.name);
   for(const r of RACE_DATA.races)assert.ok(r.turn>=13&&r.turn<=72&&r.name&&r.fansGained>0);
   const races=RACE_DATA.races.filter(r=>r.key===1018||r.key===1019);

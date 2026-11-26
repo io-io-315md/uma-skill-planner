@@ -6,10 +6,10 @@ const catalog=JSON.parse(fs.readFileSync(new URL('../dist/data/catalog.json',imp
 const make=patch=>normalizeState(patch,catalog);
 const row=(analysis,name)=>analysis.rows.find(r=>r.name===name);
 
-test('11月は秋、3000m回復を表示し、12月は冬・晴・良に切り替える',()=>{
-  const nov=analyze(make({}),catalog),dec=analyze(make({courseId:'2026-12-cm'}),catalog);
-  assert.ok(row(nov,'秋ウマ娘○'));assert.ok(row(nov,'超長距離回復○'));
-  assert.ok(!row(nov,'冬ウマ娘○'));assert.ok(!row(nov,'晴れの日○'));assert.ok(!row(nov,'良バ場○'));
+test('12月を初期表示し、1月は左回り・中距離へ切り替える',()=>{
+  const jan=analyze(make({courseId:'2027-01-cm'}),catalog),dec=analyze(make({}),catalog);
+  assert.ok(row(jan,'左回り○'));assert.ok(row(jan,'中距離直線○'));
+  assert.ok(!row(jan,'右回り○'));assert.ok(!row(jan,'超長距離回復○'));
   assert.ok(row(dec,'冬ウマ娘○'));assert.ok(row(dec,'晴れの日○'));assert.ok(row(dec,'良バ場○'));
   assert.ok(!row(dec,'超長距離回復○'));assert.ok(!row(dec,'登山家'));
 });
@@ -54,36 +54,35 @@ test('継承元の衣装はDBを優先し、本体固有と同キャラ不可を
   assert.equal(row(analyze(make({characterId:106801,style:'逃げ'}),catalog),'勝ち鬨ワッショイ！').status,'own-unique');
   assert.equal(row(analyze(make({characterId:106802,style:'逃げ'}),catalog),'勝ち鬨ワッショイ！').status,'incompatible');
 });
-test('順位条件は12人立てと9人立てで切り替える',()=>{
-  assert.match(row(analyze(make({style:'差し'}),catalog),'がむしゃら').note,/5〜12位/);
+test('12月の9人立ての順位条件を表示する',()=>{
   assert.match(row(analyze(make({style:'差し',courseId:'2026-12-cm'}),catalog),'がむしゃら').note,/4〜9位/);
 });
 test('別経路・見送り・準備チェックを出力に反映する',()=>{
-  const state=make({supplied:['右回り○'],excluded:['本領発揮'],prepared:['秋ウマ娘○']});
+  const state=make({supplied:['右回り○'],excluded:['本領発揮'],prepared:['冬ウマ娘○']});
   const a=analyze(state,catalog),text=exportChecklist(state,a);
   assert.equal(row(a,'右回り○').status,'manual');assert.ok(row(a,'本領発揮').excluded);
-  assert.match(text,/\[x\] \[優先度 高\] 秋ウマ娘○/);assert.ok(!text.includes('[優先度 中] 本領発揮'));
+  assert.match(text,/\[x\] \[優先度 高\] 冬ウマ娘○/);assert.ok(!text.includes('[優先度 中] 本領発揮'));
   assert.match(text,/金スキルの取得経路を要確認（白因子では取得不可）/);
 });
 test('不正な保存値と未対応IDを補正する',()=>{
   const state=make({courseId:'bad',style:'大逃げ',characterId:999,supports:[999],eventChoices:null,awakening:99,prepared:'bad',plans:[null,{label:'x',state:{}},'bad']});
-  assert.equal(state.courseId,'2026-11-loh');assert.equal(state.style,'先行');assert.equal(state.characterId,null);assert.equal(state.awakening,5);assert.deepEqual(state.supports,[null,null,null,null,null,30323]);assert.deepEqual(state.prepared,[]);assert.equal(state.plans.length,1);
+  assert.equal(state.courseId,'2026-12-cm');assert.equal(state.style,'先行');assert.equal(state.characterId,null);assert.equal(state.awakening,5);assert.deepEqual(state.supports,[null,null,null,null,null,30323]);assert.deepEqual(state.prepared,[]);assert.equal(state.plans.length,1);
 });
 test('覚醒Lv6/7と旧カードを扱える',()=>{
   assert.equal(make({characterId:100101,awakening:1}).awakening,7);
   const routes=acquisitionRoutes(make({characterId:100101,awakening:7}),createIndex(catalog));
   assert.ok(routes.has(204262));assert.ok(catalog.supports.some(s=>s.id===30016));assert.ok(catalog.supports.some(s=>s.id===30028));
 });
-test('京都のスピード緑と真髄体を高、スタミナ緑を低に分ける',()=>{
+test('中山のスピード緑と真髄体を高、スタミナ緑を低に分ける',()=>{
   const a=analyze(make({}),catalog);
-  for(const name of ['右回り○','秋ウマ娘○','レースの真髄・体'])assert.equal(row(a,name).priority,1);
-  for(const name of ['京都レース場○','非根幹距離○'])assert.equal(row(a,name).priority,3);
+  for(const name of ['右回り○','冬ウマ娘○','レースの真髄・体'])assert.equal(row(a,name).priority,1);
+  for(const name of ['中山レース場○','非根幹距離○'])assert.equal(row(a,name).priority,3);
   assert.match(row(a,'レースの真髄・体').conditionLabel,/持久力/);
 });
 test('コース・脚質によって優先度を変える',()=>{
   assert.equal(row(analyze(make({style:'逃げ'}),catalog),'レースの真髄・力').priority,3);
   assert.equal(row(analyze(make({style:'差し'}),catalog),'レースの真髄・力').priority,2);
-  assert.equal(row(analyze(make({}),catalog),'下り坂巧者').priority,3);
+  assert.equal(row(analyze(make({}),catalog),'下り坂巧者').priority,2);
   assert.equal(row(analyze(make({courseId:'2026-12-cm'}),catalog),'下り坂巧者').priority,2);
 });
 test('ファインの白択は因子周回だけで使い、本育成の真髄体の不足を消さない',()=>{

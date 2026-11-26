@@ -47,11 +47,11 @@ test('赤因子の手動設定・星目標とSR/Rを保存し、吾妻を欠落�
   assert.equal(redFactorDetails(p,analyze(state,catalog)).type,'ダート');
 });
 
-test('今回の京都の自制心だけを中へ調整し、他の高スキルと12月の設定を保つ',()=>{
+test('自制心を中にし、12月のスピード緑と真髄体を高に保つ',()=>{
   for(const style of ['逃げ','先行','差し','追込']){
     const a=analyze({...state,style},catalog),jisei=a.rows.find(r=>r.name==='自制心');
-    assert.equal(jisei.priority,2);assert.match(jisei.priorityReason,/今回の京都3000m/);
-    for(const name of ['右回り○','秋ウマ娘○','レースの真髄・体'])assert.equal(a.rows.find(r=>r.name===name).priority,1);
+    assert.equal(jisei.priority,2);assert.match(jisei.priorityReason,/掛かり/);
+    for(const name of ['右回り○','冬ウマ娘○','レースの真髄・体'])assert.equal(a.rows.find(r=>r.name===name).priority,1);
   }
   assert.equal(analyze({...state,courseId:'2026-12-cm'},catalog).rows.find(r=>r.name==='自制心').priority,2);
 });

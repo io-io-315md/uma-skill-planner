@@ -36,7 +36,7 @@ test('未確認イベントを網羅済みに含めず、実際に選んだイ�
   assert.equal(changed.eventChoices.evt_test,'');assert.equal(analyzeCoverageProfile(changed,f.analysis).covered.length,0);
 });
 
-test('京都3000の実データでは全脚質で高を網羅し、同キャラの異なるファインを同時に入れない',()=>{
+test('中山2500の実データでは全脚質で高を網羅し、同キャラの異なるファインを同時に入れない',()=>{
   for(const style of ['逃げ','先行','差し','追込']){
     const state=main({style}),analysis=analyze(state,catalog),before=structuredClone(state),plan=suggestLineagePlan(state,analysis,catalog),r=analyzeLineagePlan(plan,analysis);
     assert.deepEqual(state,before);
@@ -129,7 +129,7 @@ test('親・祖父母のSR/R・択・チェックを本育成とは独立して�
   assert.equal(updated.lineagePlans[key].friendSide,0);
   assert.deepEqual(branchIndices(0),[0,2,3]);
   assert.equal(normalizeState({},catalog).lineagePlans.constructor,Object);
-  assert.notEqual(key,lineagePlanKey({...state,courseId:'2026-12-cm'}));
+  assert.notEqual(key,lineagePlanKey({...state,courseId:'2027-01-cm'}));
   const changed=main({supports:[null,null,null,null,null,30323]});
   assert.notEqual(lineageSignature(changed,analyze(changed,catalog)),p.signature);
   const text=exportLineagePlan(p,analysis);

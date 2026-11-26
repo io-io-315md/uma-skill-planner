@@ -24,7 +24,7 @@ const simplify=(race,needed,gained)=>({
   fansNeeded:needed??race.fans_needed??0,fansGained:gained??race.fans_gained??0
 });
 const data={
-  verifiedAt:'2026-10-21',schemaVersion:1,
+  verifiedAt:'2026-11-26',schemaVersion:1,
   sources:{manifest:'https://gametora.com/data/manifests/umamusume.json',calendar:'https://gametora.com/ja/umamusume/race-scheduler',hashes:Object.fromEntries(keys.map(k=>[k,manifest[k]]))},
   races:calendar.filter(r=>r.year<=3&&r.instance).map(r=>{
     const race=byId.get(r.instance);if(!race)throw Error('Race missing: '+r.instance);

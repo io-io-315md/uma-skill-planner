@@ -1,11 +1,12 @@
 import fs from 'node:fs/promises';
 // GameToraの個別ページで復元済みの日本版イベントを使う。辞書とイベントの
 // 公開タイミングが異なるマニフェストを混ぜて選択肢を復号しない。
-const ids=[30322,30323,10149,30321],verifiedAt='2026-10-28';
+const ids=[30322,30323,10149,30321,30324,20102],verifiedAt='2026-11-26';
+const slugs={30322:'mayano-top-gun',30321:'duramente',30324:'no-reason',20102:'stay-gold'};
 const skills=new Map(JSON.parse(await fs.readFile(new URL('../research/gametora-skills.json',import.meta.url),'utf8')).map(s=>[s.id,s.jpname]));
 const cards=[];
 for(const id of ids){
-  const slug=id===30322?'mayano-top-gun':id===30321?'duramente':'azuma',source=`https://gametora.com/ja/umamusume/supports/${id}-${slug}`;
+  const slug=slugs[id]??'azuma',source=`https://gametora.com/ja/umamusume/supports/${id}-${slug}`;
   const response=await fetch(source);if(!response.ok)throw Error(`${id}: ${response.status}`);
   const match=(await response.text()).match(/<script id="__NEXT_DATA__"[^>]*>(.*?)<\/script>/s);
   if(!match)throw Error('Event page unavailable: '+id);
