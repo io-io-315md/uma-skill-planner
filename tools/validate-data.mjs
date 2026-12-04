@@ -37,4 +37,7 @@ for(const [id,board] of Object.entries(COURSE_TIERS)){
 }
 for(const file of ['index.html','app.js','engine.js','recommendations.js','priorities.js','factor-planner.js','factor-ui.js','ui.js','character-tiers.js','tier-ui.js','support-picker.js','tier.css','style.css','layout.css','factor.css','sw.js','manifest.webmanifest','icon.svg'])assert.ok(fs.statSync(new URL('../dist/'+file,import.meta.url)).size>0);
 for(const item of [...catalog.characters,...catalog.supports])assert.ok(item.image&&fs.statSync(new URL('../dist/'+item.image,import.meta.url)).size>100,`Missing artwork: ${item.id}`);
+const relations=JSON.parse(fs.readFileSync(new URL('../dist/data/relations.json',import.meta.url)));
+for(const c of catalog.characters)assert.ok(relations.members[c.characterId]?.length,'Missing relation groups: '+c.id);
+for(const types of Object.values(relations.members))for(const t of types)assert.ok(Number.isInteger(relations.points[t]),'Missing relation point: '+t);
 console.log(`Data valid: ${RECOMMENDATIONS.length} rules, ${catalog.characters.length} trainees, ${catalog.supports.length} supports. All course/style combinations resolved.`);

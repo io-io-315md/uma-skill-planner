@@ -142,3 +142,23 @@ test('インポート時の不正な系譜を補正し、本人や重複キャ�
   assert.deepEqual(p.nodes.slice(0,4).map(n=>n.characterId),[null,113501,null,null]);
   assert.deepEqual(p.nodes[1].supports,[null,null,null,null,null,30323]);
 });
+
+test('固定した親・祖父母は「親・祖父母も選び直す」でも保持し、目標相性値とアビリティ設定も残す',()=>{
+  const state=main({}),analysis=analyze(state,catalog),first=suggestLineagePlan(state,analysis,catalog);
+  const stay=catalog.characters.find(c=>c.characterName==='ステイゴールド');
+  const nodes=[...first.nodes];nodes[0]={...nodes[0],characterId:stay.id};
+  const locked=[true,false,false,false,false,false];
+  const previous=normalizeLineagePlan({...first,nodes,locked,compatTarget:520,ability:false},catalog,state.characterId);
+  const reset=suggestLineagePlan(state,analysis,catalog,{previous,resetTree:true});
+  assert.equal(reset.nodes[0].characterId,stay.id);
+  assert.deepEqual(reset.locked,locked);
+  assert.equal(reset.compatTarget,520);
+  assert.equal(reset.ability,false);
+  const characterIds=reset.nodes.map(n=>catalog.characters.find(c=>c.id===n.characterId)?.characterId).filter(Boolean);
+  assert.equal(new Set(characterIds).size,characterIds.length);
+});
+
+test('保存済みの計画は目標相性値500・アビリティありを初期値にする',()=>{
+  const plan=normalizeLineagePlan({},catalog,null);
+  assert.equal(plan.compatTarget,500);assert.equal(plan.ability,true);assert.deepEqual(plan.locked,[false,false,false,false,false,false]);
+});

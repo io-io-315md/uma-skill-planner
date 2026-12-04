@@ -3,6 +3,7 @@ import { farmingTargets, inheritedFarmingTargets, supportOptions, URA_METHODS, r
 import { FARMING_POLICY, INHERITED_FACTOR_NOTE } from './farming-policy.js';
 import { farmingFixedSupportId } from './deck-rules.js';
 import { suggestRedFactors, analyzeRedPlan } from './factor-targets.js';
+import { planLineageRotations } from './race-planner.js';
 
 export const LINEAGE_NODES=[
   {label:'親1',side:0,generation:'parent'},
@@ -159,7 +160,17 @@ function suggestCharacters(state,analysis,catalog,options) {
 export function suggestLineagePlan(state,analysis,catalog,{previous,resetTree=false}={}) {
   const seed=previous&&!resetTree?normalizeLineagePlan(previous,catalog,state.characterId):null;
   const options=catalog.supports.flatMap(s=>supportOptions(s,analysis.index)); // SSR, SR and R alike.
+  const kept=previous?normalizeLineagePlan(previous,catalog,state.characterId):null;
   const ids=seed?seed.nodes.map(n=>n.characterId):suggestCharacters(state,analysis,catalog,options);
+  // 固定した枠は選び直しでも保持し、同じキャラが他の枠に入っていれば外す。
+  if(kept&&!seed){
+    const characterOf=id=>catalog.characters.find(c=>c.id===id)?.characterId;
+    const lockedCharacters=new Set(kept.nodes.filter((_,i)=>kept.locked[i]).map(n=>characterOf(n.characterId)));
+    for(let i=0;i<6;i++){
+      if(kept.locked[i])ids[i]=kept.nodes[i].characterId;
+      else if(lockedCharacters.has(characterOf(ids[i])))ids[i]=null;
+    }
+  }
   const alreadyCovered=new Set(),nodes=[];
   for(let i=0;i<6;i++){
     const node=suggestCoverageDeck(ids[i],analysis,catalog,{alreadyCovered,options,scenario:seed?.nodes[i].scenario??'support'});
@@ -179,8 +190,9 @@ export function suggestLineagePlan(state,analysis,catalog,{previous,resetTree=fa
     }
     if(best){best.node.redFactor=nodes[best.slot].redFactor;nodes[best.slot]=best.node;}
   }
-  suggestRedFactors(state,analysis,nodes).forEach((redFactor,i)=>nodes[i].redFactor=redFactor);
-  return normalizeLineagePlan({nodes,friendSide:seed?.friendSide??1,signature:lineageSignature(state,analysis),manual:false},catalog,state.characterId);
+  suggestRedFactors(state,analysis,nodes).forEach((redFactor,i)=>{nodes[i].redFactor=redFactor;nodes[i].redAuto=seed?seed.nodes[i].redAuto:true;});
+  return normalizeLineagePlan({nodes,friendSide:seed?.friendSide??kept?.friendSide??1,signature:lineageSignature(state,analysis),manual:false,
+    compatTarget:kept?.compatTarget,ability:kept?.ability,locked:kept?.locked,redMode:kept?.redMode},catalog,state.characterId);
 }
 
 export function analyzeLineagePlan(plan,analysis) {
@@ -214,7 +226,7 @@ export function exportLineagePlan(plan,analysis,state={}) {
   plan=refreshLineagePolicy(plan,analysis,{characters:[...analysis.index.characters.values()],supports:[...analysis.index.supports.values()]});
   const result=analyzeLineagePlan(plan,analysis),lines=['親・祖父母の因子設計'];
   if(result.inheritedTargets.length)lines.push(INHERITED_FACTOR_NOTE,'体は周回編成のカバー件数に含めず、各個体の継承ヒントから習得して白因子を狙う。');
-  const red=analyzeRedPlan(state,analysis,plan);
+  const red=state.characterId&&analysis.course?.distanceType?planLineageRotations(state,analysis,plan).red:analyzeRedPlan(state,analysis,plan);
   for(let i=0;i<6;i++){
     const node=plan.nodes[i],meta=LINEAGE_NODES[i],character=analysis.index.characters.get(node.characterId);
     const borrowed=meta.side===plan.friendSide;

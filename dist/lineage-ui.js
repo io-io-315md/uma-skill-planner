@@ -3,16 +3,17 @@ import { analyze, normalizeFarmingProfile, normalizeLineagePlan, TYPE_LABELS, PR
 import { LINEAGE_NODES, branchIndices, lineagePlanKey, lineageSignature, suggestLineagePlan, suggestCoverageDeck, analyzeLineagePlan, completeCoverageChoices, refreshLineagePolicy } from './lineage-planner.js';
 import { artwork, escape, inheritedFactorSection } from './ui.js';
 import { FARMING_POLICY } from './farming-policy.js';
-import { RED_FACTORS, analyzeRedPlan } from './factor-targets.js';
+import { RED_FACTORS } from './factor-targets.js';
 import { FIXED_SUPPORT_SLOT, farmingScenarioLabel } from './deck-rules.js';
 import { planLineageRotations, exportRotation, normalizeGoalChoices, ROTATION_SOURCES } from './race-planner.js';
 import { preparationHTML, rotationPopupHTML } from './race-ui.js';
+import { compatibilityBreakdown, candidateBaseValue, COMPATIBILITY_SOURCES } from './compatibility.js';
 
 const $=id=>document.getElementById(id);
 const priority=row=>`<span class="priority priority-${row.priority}">${PRIORITIES[row.priority]}</span>`;
 const chips=rows=>rows.map(r=>`<span class="lineage-skill-chip">${priority(r)}${escape(r.name)}</span>`).join('');
 
-export function createLineageUI({catalog,getState,update,openPicker,openFactor}) {
+export function createLineageUI({catalog,getState,update,openPicker,openFactor,getRelations=()=>null}) {
   let active=0,rotationNode=0;
   const context=()=>{const state=getState();return {state,analysis:analyze(state,catalog),key:lineagePlanKey(state)};};
   const current=()=>{const {state,key}=context();return state.lineagePlans[key];};
@@ -28,8 +29,9 @@ export function createLineageUI({catalog,getState,update,openPicker,openFactor})
     if(!plan||(!plan.manual&&plan.signature!==signature)){rebuild();return;}
     if(plan.nodes.some(node=>node.farmingPolicy!==FARMING_POLICY)){save(refreshLineagePolicy(plan,analysis,catalog),plan.manual);return;}
     const result=analyzeLineagePlan(plan,analysis),main=analysis.index.characters.get(state.characterId);
-    const red=analyzeRedPlan(state,analysis,plan);
     const rotations=planLineageRotations(state,analysis,plan);
+    const red=rotations.red;
+    const compat=compatibilityFor(plan,analysis,state,rotations);
     const high=result.targets.filter(r=>r.priority===1),highCovered=result.covered.filter(r=>r.priority===1);
     const parent=analysis.index.characters.get(plan.nodes[active].characterId),meta=LINEAGE_NODES[active];
     const friend=analysis.index.characters.get(plan.nodes[plan.friendSide].characterId);
@@ -43,6 +45,7 @@ export function createLineageUI({catalog,getState,update,openPicker,openFactor})
         <div class="lineage-metrics"><div><span>優先度 高の取得ルート</span><strong>${highCovered.length}<small> / ${high.length}</small></strong></div><div><span>6人でカバーする白因子</span><strong>${result.covered.length}<small> / ${result.targets.length}</small></strong></div><div><span>取得元が足りない白因子</span><strong>${result.missing.length}<small>件</small></strong></div></div>
         <p class="lineage-caption">件数は6人の周回編成に取得ルートがある白スキルの数です。既存因子から引き継ぐ分と条件未登録のイベント候補は含めません。</p>
         ${inheritedFactorSection(result.inheritedTargets)}
+        ${compatibilityCardHTML(compat,plan)}
         <div class="lineage-tree" aria-label="継承ツリー：本育成、親2人、祖父母4人">
           <div class="lineage-trainee">${artwork(main)}<div><small>本育成 / ${escape(state.style)}</small><strong>${escape(main.name)}</strong></div></div>
           <div class="lineage-branches">${[0,1].map(side=>{
@@ -52,7 +55,7 @@ export function createLineageUI({catalog,getState,update,openPicker,openFactor})
         </div>
         <p class="lineage-caption">親の固有は育成開始時にヒントを受け取れます。祖父母の固有は育成中の継承抽選。継承進化を狙う衣装は直接親に置き、レンタルでも本人の所持が必要です。固有因子用のキャラは★3以上で用意してください。</p>
         ${unplaced.length?`<details class="lineage-alternatives"><summary>ツリー外・直接親への変更が必要な継承候補 ${unplaced.length}件</summary><div>${unplaced.map(r=>`<p>${priority(r)}<strong>${escape(r.name)}</strong><span>${escape(r.ownerName)}${r.evolvedInheritance?' / 継承進化には直接親が必要':''}</span><button class="text-button" data-lineage-factor="${escape(r.name)}">取得条件を見る ↗</button></p>`).join('')}</div></details>`:''}
-        <div class="lineage-footer-actions"><button class="text-button" data-lineage-reset-tree>親・祖父母も選び直す</button><details><summary>提案の基準・継承ルール</summary><p>継承進化の候補を直接親に優先配置。サポカで補えない白因子を自前で取れるウマも祖父母に含め、残りに固有候補を優先度順で配置します。白因子の担当は取得ルートを見て分散し、高は両親にも重ねる方針です。キャラ固有の相性は未評価。共通GⅠはおすすめローテで判定します。</p><p>サポカはSSR・SR・Rすべてが対象。高→中→低の順に取得経路の種類を増やす探索で、6枚の最適解を保証するものではありません。所持・凸数・レースボーナス・育成性能は未評価。経路が増えない枠は自由枠にしています。</p><a href="https://kamigame.jp/umamusume/page/154134787475434233.html" target="_blank" rel="noopener noreferrer">親・祖父母の固有／白因子の仕様 ↗</a><a href="https://kamigame.jp/umamusume/page/379386472786060081.html" target="_blank" rel="noopener noreferrer">継承進化の条件 ↗</a><a href="https://umamusumelabo.com/event/loh/loh-kyoto3000-202611" target="_blank" rel="noopener noreferrer">京都3000mの継承候補・継承進化 ↗</a></details></div>
+        <div class="lineage-footer-actions"><button class="text-button" data-lineage-reset-tree>親・祖父母も選び直す</button><details><summary>提案の基準・継承ルール</summary><p>継承進化の候補を直接親に優先配置。サポカで補えない白因子を自前で取れるウマも祖父母に含め、残りに固有候補を優先度順で配置します。白因子の担当は取得ルートを見て分散し、高は両親にも重ねる方針です。素の相性は「相性値」の欄で計算し、ツリーの自動提案は白因子・継承固有を優先します。相性を上げたい枠は、選択中のウマの「相性が高い候補」か周回ウマの変更から選んでください。共通GⅠはおすすめローテで判定します。</p><p>サポカはSSR・SR・Rすべてが対象。高→中→低の順に取得経路の種類を増やす探索で、6枚の最適解を保証するものではありません。所持・凸数・レースボーナス・育成性能は未評価。経路が増えない枠は自由枠にしています。</p><a href="https://kamigame.jp/umamusume/page/154134787475434233.html" target="_blank" rel="noopener noreferrer">親・祖父母の固有／白因子の仕様 ↗</a><a href="https://kamigame.jp/umamusume/page/379386472786060081.html" target="_blank" rel="noopener noreferrer">継承進化の条件 ↗</a><a href="https://umamusumelabo.com/event/loh/loh-kyoto3000-202611" target="_blank" rel="noopener noreferrer">京都3000mの継承候補・継承進化 ↗</a></details></div>
       </section>
       ${renderIndividuals(plan,analysis,result,red)}
       <section class="lineage-friend-card" aria-labelledby="lineage-friend-title"><div class="lineage-heading"><h3 id="lineage-friend-title">フレンドで探す因子</h3><span class="lineage-friend-tag">${LINEAGE_NODES[plan.friendSide].label}をレンタル</span></div><div class="lineage-friend-owner">${artwork(friend)}<div><strong>${escape(friend?.name??'親を選択')}</strong><p>${escape(result.inheritance.find(r=>r.node===plan.friendSide)?.name??'固有はカードの取得元で確認')}${result.inheritance.some(r=>r.node===plan.friendSide&&r.evolvedInheritance)?' / 継承進化には対象衣装の本人所持が必要（所持状況は未確認）':''}</p></div></div>
@@ -65,6 +68,7 @@ export function createLineageUI({catalog,getState,update,openPicker,openFactor})
       </section>
       <section class="lineage-active-card" id="lineage-active" aria-labelledby="lineage-deck-title"><div class="lineage-heading"><div><p class="eyebrow">${meta.label} / ${meta.side===plan.friendSide?'フレンド側':'自前側'}</p><h3 id="lineage-deck-title">${escape(parent?.characterName??'未選択')}の因子厳選用サポカ編成</h3></div><button class="outline-button" data-lineage-character>周回ウマを変更</button></div>
         <div class="lineage-active-parent">${artwork(parent)}<div><strong>${escape(parent?.name??'周回するウマを選択')}</strong><p>${escape(result.inheritance.find(r=>r.node===active)?.name??'白因子の取得元を優先した候補')}</p></div></div>
+        ${candidateListHTML(plan,analysis,state)}
         <h4>このウマに用意する白因子</h4><div class="lineage-chips">${chips(result.assignments[active])||'<span>必要な因子を別の親・祖父母でカバー。周回では下記の高から追加できます。</span>'}</div>
         <div class="lineage-red-controls"><label>育成完了時に指定する赤因子<select data-lineage-red aria-label="指定する赤因子">${RED_FACTORS.map(type=>`<option ${red.targets[active].type===type?'selected':''}>${type}</option>`).join('')}</select></label><label>目標星数<select data-lineage-red-stars aria-label="赤因子の目標星数">${[3,2,1].map(stars=>`<option value="${stars}" ${red.targets[active].stars===stars?'selected':''}>★${stars}</option>`).join('')}</select></label></div><p class="lineage-caption">${escape(red.targets[active].preparation)} 星数は抽選です。</p>
         <div class="lineage-deck-controls"><label>取得方法<select data-lineage-scenario aria-label="この周回の取得方法"><option value="support" ${plan.nodes[active].scenario==='support'?'selected':''}>駿大祭：サポカのヒント・イベント</option><option value="tracen" ${plan.nodes[active].scenario==='tracen'?'selected':''}>旧トレセン軒：サポカのヒント・イベント</option><option value="ura" ${plan.nodes[active].scenario==='ura'?'selected':''}>URA：真髄の対決イベントも使う</option></select></label><span>SSR・SR・Rすべて対象 / 6枠目は${escape(analysis.index.supports.get(plan.nodes[active].supports[5])?.characterName??'友人')}固定</span></div>
@@ -80,9 +84,51 @@ export function createLineageUI({catalog,getState,update,openPicker,openFactor})
     moveNotesToFooter(container,rotations);
     if($('rotation-dialog').open)renderRotation();
   }
+  function nodeCharacterIds(plan,analysis){return plan.nodes.map(n=>analysis.index.characters.get(n.characterId)?.characterId??null);}
+  function compatibilityFor(plan,analysis,state,rotations){
+    const main=analysis.index.characters.get(state.characterId);
+    return {...compatibilityBreakdown(getRelations(),main?.characterId,nodeCharacterIds(plan,analysis),rotations,{ability:plan.ability,target:plan.compatTarget}),redChanges:rotations.redChanges};
+  }
+  function compatibilityCardHTML(c,plan){
+    const relations=getRelations();
+    if(!relations)return `<section class="compat-card"><h4>相性値</h4><p class="compat-warning">相性データを読み込めませんでした。共通GⅠボーナスのみ下部に表示しています。</p></section>`;
+    const reached=c.available&&c.shortfall===0;
+    return `<section class="compat-card ${reached?'compat-reached':''}" aria-labelledby="compat-title">
+      <div class="compat-head"><div><h4 id="compat-title">相性値</h4><p class="compat-total"><strong>${c.available?c.total:'—'}</strong><span>${c.available?`発動前 ${c.beforeAbility}（${c.mark}）`:'6枠すべて選ぶと計算します'}</span></p></div>
+        <div class="compat-controls"><label>目標<input type="number" min="0" max="2000" step="10" value="${plan.compatTarget}" data-lineage-compat-target aria-label="目標の相性値"></label>
+        <label class="compat-ability"><input type="checkbox" data-lineage-ability ${plan.ability?'checked':''}> トレーナーアビリティ「相性ボーナス上昇」（6人×+10）</label>
+        <label>祖父母の赤因子（自動の枠）<select data-lineage-red-mode aria-label="祖父母の赤因子の決め方"><option value="compat" ${plan.redMode==='compat'?'selected':''}>親の共通GⅠが増えるなら変える</option><option value="distance" ${plan.redMode==='distance'?'selected':''}>レース距離の赤にそろえる</option></select></label></div></div>
+      ${c.redChanges?.length?`<p class="compat-red-change">${c.redChanges.map(r=>`${LINEAGE_NODES[r.node].label}の赤を${escape(r.from)}→${escape(r.to)}に変更：${LINEAGE_NODES[r.parent].label}が勝てるGⅠ ${r.before}→${r.after}種類`).join('<br>')}</p>`:''}
+      ${c.available?`<p class="compat-goal">${reached?`目標${c.target}に届いています（+${c.total-c.target}）。`:`目標${c.target}まであと${c.shortfall}。6人全員で同じGⅠをあと${c.shortfallAllWins}種類勝つと届く計算です（1種類で5組×3＝+15）。`}</p>`:''}
+      <div class="compat-breakdown">
+        <div><h5>素の相性 ${c.base}</h5>${c.items.map(item=>`<p><span>${escape(item.label)}</span><b>${item.value??'—'}</b></p>`).join('')}</div>
+        <div><h5>共通GⅠ ${c.g1}</h5>${c.g1Pairs.map(p=>`<p><span>${LINEAGE_NODES[p.a].label} × ${LINEAGE_NODES[p.b].label}（${p.common.length}種類）</span><b>${p.bonus}</b></p>`).join('')}<p class="compat-note">おすすめローテの予定GⅠを全勝した場合。</p></div>
+        <div><h5>アビリティ ${c.ability}</h5><p class="compat-note">${plan.ability?'各継承ウマに+10。育成開始前に発動した場合だけ加算されます。':'発動しない設定です。'}</p></div>
+      </div>
+    </section>`;
+  }
+  function candidateListHTML(plan,analysis,state){
+    const relations=getRelations(),main=analysis.index.characters.get(state.characterId);
+    if(!relations||!main)return '';
+    const ids=nodeCharacterIds(plan,analysis),used=new Set(ids.filter((_,i)=>i!==active));
+    const currentId=ids[active],current=currentId?candidateBaseValue(relations,main.characterId,ids,active,currentId):null;
+    const seen=new Set(),list=[];
+    for(const c of [...catalog.characters].sort((a,b)=>a.id-b.id)){
+      if(seen.has(c.characterId)||c.characterId===main.characterId||used.has(c.characterId))continue;seen.add(c.characterId);
+      const value=candidateBaseValue(relations,main.characterId,ids,active,c.characterId);if(value!==null)list.push({c,value});
+    }
+    list.sort((a,b)=>b.value-a.value||a.c.characterId-b.c.characterId);
+    const owned=id=>id===currentId?analysis.index.characters.get(plan.nodes[active].characterId):null;
+    return `<div class="compat-candidates"><h4>相性が高い候補（素の相性の合計${current===null?'':`／現在 ${current}`}）</h4><p class="lineage-caption">この枠だけを入れ替えた場合の7項目の合計です。衣装は最初の衣装で入るので、手持ちに合わせて「周回ウマを変更」で選び直してください。</p><div>${list.slice(0,10).map(({c,value})=>{const costume=owned(c.characterId)??c;return `<button class="compat-candidate ${c.characterId===currentId?'current':''}" data-lineage-candidate="${costume.id}">${artwork(costume)}<span>${escape(c.characterName)}</span><b>${value}${current!==null&&c.characterId!==currentId?`<small>${value-current>=0?'+':''}${value-current}</small>`:''}</b></button>`;}).join('')}</div></div>`;
+  }
+  function candidateValue(characterId){
+    const {state,analysis}=context(),plan=current(),relations=getRelations(),main=analysis.index.characters.get(state.characterId);
+    if(!plan||!relations||!main)return null;
+    return candidateBaseValue(relations,main.characterId,nodeCharacterIds(plan,analysis),active,characterId);
+  }
   function renderNode(i,plan,result,red,rotation){
     const node=plan.nodes[i],meta=LINEAGE_NODES[i],character=catalog.characters.find(c=>c.id===node.characterId),unique=result.inheritance.find(r=>r.node===i),assigned=result.assignments[i];
-    return `<article class="lineage-node ${active===i?'selected':''}"><button class="lineage-node-select" data-lineage-node="${i}" aria-pressed="${active===i}" aria-label="${meta.label} ${escape(character?.name??'未指定')}の周回編成を見る"><span class="lineage-node-role">${meta.label}${unique?.evolutionPossible?' <b>継承進化</b>':''}${node.scenario==='ura'?' <b>URA</b>':''}</span><span class="lineage-node-character">${artwork(character)}<span><small>${escape(character?.title??'')}</small><strong>${escape(character?.characterName??'ウマ未指定')}</strong></span></span><span class="lineage-node-unique">${escape(unique?.name??'白因子の取得用')}${unique?.evolvedInheritance&&!unique.evolutionPossible?'（祖父母では進化不可）':''}</span><span class="lineage-node-red">完成時の赤：${red.targets[i].type} ★${red.targets[i].stars}</span><span class="lineage-node-factors">${assigned.slice(0,2).map(r=>`${PRIORITIES[r.priority]}：${escape(r.name)}`).join('<br>')||'白因子は別の個体で担当'}</span><span class="lineage-node-action">編成・因子を見る <span>↗</span></span></button>${preparationHTML(rotation.preparation)}<button class="rotation-open-button" data-lineage-rotation="${i}" aria-label="${meta.label} ${escape(character?.characterName??'未指定')}のおすすめローテ">おすすめローテ ↗</button></article>`;
+    return `<article class="lineage-node ${active===i?'selected':''}"><button class="lineage-node-select" data-lineage-node="${i}" aria-pressed="${active===i}" aria-label="${meta.label} ${escape(character?.name??'未指定')}の周回編成を見る"><span class="lineage-node-role">${meta.label}${unique?.evolutionPossible?' <b>継承進化</b>':''}${node.scenario==='ura'?' <b>URA</b>':''}</span><span class="lineage-node-character">${artwork(character)}<span><small>${escape(character?.title??'')}</small><strong>${escape(character?.characterName??'ウマ未指定')}</strong></span></span><span class="lineage-node-unique">${escape(unique?.name??'白因子の取得用')}${unique?.evolvedInheritance&&!unique.evolutionPossible?'（祖父母では進化不可）':''}</span><span class="lineage-node-red">完成時の赤：${red.targets[i].type} ★${red.targets[i].stars}</span><span class="lineage-node-factors">${assigned.slice(0,2).map(r=>`${PRIORITIES[r.priority]}：${escape(r.name)}`).join('<br>')||'白因子は別の個体で担当'}</span><span class="lineage-node-action">編成・因子を見る <span>↗</span></span></button>${preparationHTML(rotation.preparation)}<button class="lineage-lock-button ${plan.locked[i]?'locked':''}" data-lineage-lock="${i}" aria-pressed="${plan.locked[i]}" ${node.characterId?'':'disabled'}>${plan.locked[i]?'固定中（選び直しでも保持）':'このウマを固定'}</button><button class="rotation-open-button" data-lineage-rotation="${i}" aria-label="${meta.label} ${escape(character?.characterName??'未指定')}のおすすめローテ">おすすめローテ ↗</button></article>`;
   }
   function moveNotesToFooter(container,rotations){
     const footer=$('lineage-footer-notes');footer.innerHTML='';
@@ -93,7 +139,7 @@ export function createLineageUI({catalog,getState,update,openPicker,openFactor})
     }
     for(const element of container.querySelectorAll('.lineage-individual-count'))element.remove();
     const compatibility=document.createElement('section');compatibility.className='rotation-compatibility';
-    compatibility.innerHTML=`<h4>共通GⅠボーナスの計画（予定を全勝した場合）</h4><p>+${rotations.total}。ウマ娘固有の相性・トレーナーアビリティは加算していません。</p>${rotations.pairs.map(p=>`<p>${LINEAGE_NODES[p.a].label} × ${LINEAGE_NODES[p.b].label}：共通${p.common.length}種類 / +${p.bonus}</p>`).join('')}<p>GⅠは同じレースを複数回勝っても1種類として数えます。5組の共通勝利を増やす探索で、全組合せに対する最適解を保証するものではありません。フレンド側も、表示したローテの勝利実績がある個体を探すための条件です。</p>${ROTATION_SOURCES.map(s=>`<a href="${s.url}" target="_blank" rel="noopener noreferrer">${escape(s.name)}（${s.date}） ↗</a>`).join('')}`;
+    compatibility.innerHTML=`<h4>共通GⅠボーナスの計画（予定を全勝した場合）</h4><p>+${rotations.total}。素の相性・トレーナーアビリティを含む合計は、因子ツリー上の「相性値」に表示しています。</p>${rotations.pairs.map(p=>`<p>${LINEAGE_NODES[p.a].label} × ${LINEAGE_NODES[p.b].label}：共通${p.common.length}種類 / +${p.bonus}</p>`).join('')}<p>GⅠは同じレースを複数回勝っても1種類として数えます。5組の共通勝利を増やす探索で、全組合せに対する最適解を保証するものではありません。フレンド側も、表示したローテの勝利実績がある個体を探すための条件です。</p>${ROTATION_SOURCES.map(s=>`<a href="${s.url}" target="_blank" rel="noopener noreferrer">${escape(s.name)}（${s.date}） ↗</a>`).join('')}`;
     footer.append(compatibility);
   }
   function renderRotation(){
@@ -136,6 +182,8 @@ export function createLineageUI({catalog,getState,update,openPicker,openFactor})
     else if(d.lineageSlot!==undefined)openPicker('support',Number(d.lineageSlot),'lineage');
     else if(d.lineageRemove!==undefined&&Number(d.lineageRemove)!==FIXED_SUPPORT_SLOT){const value=profile(),supports=[...value.supports];supports[Number(d.lineageRemove)]=null;saveProfile({...value,supports});}
     else if(d.lineageFactor)openFactor(d.lineageFactor);
+    else if(d.lineageLock!==undefined){const plan=current(),locked=[...plan.locked];locked[Number(d.lineageLock)]=!locked[Number(d.lineageLock)];save({...plan,locked},plan.manual);}
+    else if(d.lineageCandidate!==undefined)chooseCharacter(Number(d.lineageCandidate));
   });
   $('close-rotation').addEventListener('click',()=>$('rotation-dialog').close());
   $('rotation-dialog').addEventListener('change',event=>{
@@ -153,11 +201,14 @@ export function createLineageUI({catalog,getState,update,openPicker,openFactor})
   $('lineage-overview').addEventListener('change',event=>{
     const target=event.target,d=target.dataset,value=profile();
     if(d.lineageFriend!==undefined)save({...current(),friendSide:Number(target.value)},current().manual);
-    else if(d.lineageRed!==undefined||d.lineageRedStars!==undefined){const {state,analysis}=context(),red=analyzeRedPlan(state,analysis,current()).targets[active];saveProfile({...value,redFactor:{type:d.lineageRed!==undefined?target.value:red.type,stars:d.lineageRedStars!==undefined?Number(target.value):red.stars}});}
+    else if(d.lineageCompatTarget!==undefined){const value=Math.round(Number(target.value));if(Number.isFinite(value)&&value>=0)save({...current(),compatTarget:Math.min(2000,value)},current().manual);}
+    else if(d.lineageAbility!==undefined)save({...current(),ability:target.checked},current().manual);
+    else if(d.lineageRedMode!==undefined)save({...current(),redMode:target.value==='distance'?'distance':'compat'},current().manual);
+    else if(d.lineageRed!==undefined||d.lineageRedStars!==undefined){const {state,analysis}=context(),red=planLineageRotations(state,analysis,current()).red.targets[active];saveProfile({...value,redAuto:false,redFactor:{type:d.lineageRed!==undefined?target.value:red.type,stars:d.lineageRedStars!==undefined?Number(target.value):red.stars}});}
     else if(d.lineageScenarioChoice!==undefined)saveProfile({...value,scenarioChoice:target.value});
     else if(d.lineageScenario!==undefined)saveProfile({...value,scenario:target.value});
     else if(d.lineageEvent)saveProfile({...value,eventChoices:{...value.eventChoices,[d.lineageEvent]:target.value}});
     else if(d.lineageLearned){const learned=new Set(value.learned);if(target.checked)learned.add(d.lineageLearned);else learned.delete(d.lineageLearned);saveProfile({...value,learned:[...learned]});}
   });
-  return {render,profile,chooseCharacter,chooseSupport,excludedCharacters};
+  return {render,profile,chooseCharacter,chooseSupport,excludedCharacters,candidateValue};
 }

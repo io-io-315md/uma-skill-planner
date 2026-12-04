@@ -1,5 +1,5 @@
 import {RACE_DATA} from './race-data.js';
-import {RED_FACTORS,redAptitude,projectedAptitude,analyzeRedPlan} from './factor-targets.js';
+import {RED_FACTORS,redAptitude,projectedAptitude,analyzeRedPlan,suggestRedFactors,starsToA} from './factor-targets.js';
 
 const RANKS=['G','F','E','D','C','B','A','S'];
 const TYPES=['芝','ダート','短距離','マイル','中距離','長距離'];
@@ -200,31 +200,78 @@ export function commonG1Bonus(rotations){
   return {pairs,total:pairs.reduce((n,p)=>n+p.bonus,0)};
 }
 
+const winCount=rows=>new Set(rows.filter(r=>r.grade===100&&r.canWin).map(r=>r.key)).size;
+// 親の育成で使う曽祖4人の赤を、祖父母2人の「親」として2人ずつに分ける。種類が偏らないよう交互に割り当てる。
+export function splitGreatGrandparents(preparation){
+  const list=[...(preparation?.grandparents??[])].sort((a,b)=>RED_FACTORS.indexOf(a.type)-RED_FACTORS.indexOf(b.type));
+  return [[list[0],list[2]].filter(Boolean),[list[1],list[3]].filter(Boolean)];
+}
+// 祖父母の完成時の赤（自動のもの）を、親が勝てるGⅠの種類が最も多くなる組み合わせに変える。
+// 本育成の距離赤を優先し、同数なら距離赤を残す。手動で指定した赤・本育成の適性補正の赤は変えない。
+function optimizeAutoReds(state,analysis,plan,characters,selections,weights){
+  const goal=analysis.course.distanceType,base=suggestRedFactors(state,analysis,plan.nodes);
+  const nodes=plan.nodes.map((n,i)=>({...n,redFactor:base[i]})),changes=[];
+  for(const side of [0,1]){
+    const parent=characters[side];if(!parent)continue;
+    const slots=[2+side*2,3+side*2];
+    const free=slots.filter(i=>plan.nodes[i].redAuto!==false&&base[i].type===goal&&characters[i]);
+    if(!free.length)continue;
+    const options=i=>[...new Set([goal,'マイル','ダート','短距離','中距離'])].filter(type=>Number.isFinite(starsToA(redAptitude(characters[i],type))));
+    const evaluate=assign=>{
+      const fixed=slots.map(i=>assign.get(i)?{type:assign.get(i),stars:3}:{type:base[i].type,stars:base[i].stars});
+      const prep=selectPreparation(parent,base[side],fixed,selections[side].goals,weights);
+      return winCount(scheduleG1(selections[side].goals,prep,weights));
+    };
+    let best={assign:new Map(free.map(i=>[i,goal])),wins:null,kept:free.length};
+    best.wins=evaluate(best.assign);const before=best.wins;
+    const combos=free.length===1?options(free[0]).map(t=>[t]):options(free[0]).flatMap(a=>options(free[1]).map(b=>[a,b]));
+    for(const combo of combos){
+      const assign=new Map(free.map((i,k)=>[i,combo[k]])),kept=combo.filter(t=>t===goal).length,wins=evaluate(assign);
+      if(wins>best.wins||wins===best.wins&&kept>best.kept)best={assign,wins,kept};
+    }
+    for(const [i,type] of best.assign)if(type!==goal){nodes[i]={...nodes[i],redFactor:{type,stars:3}};changes.push({node:i,parent:side,from:goal,to:type,before,after:best.wins});}
+  }
+  return {plan:{...plan,nodes},changes};
+}
+
 export function planLineageRotations(state,analysis,plan){
-  const key=JSON.stringify([state.characterId,state.style,analysis.course.distanceType,analysis.course.surface,plan.nodes.map(n=>[n.characterId,n.redFactor,n.raceGoalChoices,n.scenario])]);
+  const key=JSON.stringify([state.characterId,state.style,analysis.course.distanceType,analysis.course.surface,plan.redMode,plan.nodes.map(n=>[n.characterId,n.redFactor,n.redAuto,n.raceGoalChoices,n.scenario])]);
   if(cache.has(key))return cache.get(key);
-  const red=analyzeRedPlan(state,analysis,plan),characters=plan.nodes.map(n=>analysis.index.characters.get(n.characterId));
+  const characters=plan.nodes.map(n=>analysis.index.characters.get(n.characterId));
   const frequency=new Map();
   for(const character of characters)for(const g of RACE_DATA.goals[character?.characterId]??[])for(const r of g.races)if(r.grade===100)frequency.set(r.key,(frequency.get(r.key)??0)+1);
   const selections=characters.map((c,i)=>chooseGoals(c,plan.nodes[i].raceGoalChoices,frequency));
-  function build(i,weights){
+  const baseWeights=new Map(g1Keys.map(k=>[k,100+(frequency.get(k)??0)*20]));
+  const optimized=plan.redMode==='distance'?{plan,changes:[]}:optimizeAutoReds(state,analysis,plan,characters,selections,baseWeights);
+  const red=analyzeRedPlan(state,analysis,optimized.plan);
+  function build(i,weights,built){
     const character=characters[i];if(!character)return {rows:[],issues:['周回ウマを選択してください。'],character:null,preparation:null,...selections[i]};
-    const fixed=i<2?[red.targets[2+i*2],red.targets[3+i*2]].map(({type,stars})=>({type,stars})):[];
+    // 親：ツリーの祖父母2人の完成時の赤を使う。祖父母：親の育成で用意する曽祖の赤を、自分の親として使う。
+    const fixed=i<2?[red.targets[2+i*2],red.targets[3+i*2]].map(({type,stars})=>({type,stars})):splitGreatGrandparents(built[(i-2)>>1]?.preparation)[(i-2)%2];
     const preparation=selectPreparation(character,red.targets[i],fixed,selections[i].goals,weights);
+    preparation.linked=i>=2&&fixed.length>0;
     const completed=completeRequirements(scheduleG1(selections[i].goals,preparation,weights),selections[i].goals,preparation);
     return {character,preparation,...selections[i],...completed};
   }
-  let rotations=characters.map((_,i)=>build(i,new Map(g1Keys.map(k=>[k,100+(frequency.get(k)??0)*20]))));
+  let rotations=[];
+  for(let i=0;i<6;i++)rotations[i]=build(i,baseWeights,rotations);
   // 5組の共通GⅠを揃えるため、隣接する親・祖父母の予定勝鞍を重みへ戻す。
+  const weightsFor=i=>{const peers=COMPATIBILITY_PAIRS.filter(p=>p.includes(i)).map(p=>p.find(n=>n!==i));
+    return new Map(g1Keys.map(k=>[k,100+peers.reduce((n,j)=>n+(rotations[j].rows.some(r=>r.grade===100&&r.canWin&&r.key===k)?1000:0),0)]));};
   for(let pass=0;pass<2;pass++)for(const i of [0,1,2,3,4,5]){
-    const peers=COMPATIBILITY_PAIRS.filter(p=>p.includes(i)).map(p=>p.find(n=>n!==i));
-    const weights=new Map(g1Keys.map(k=>[k,100+peers.reduce((n,j)=>n+(rotations[j].rows.some(r=>r.grade===100&&r.canWin&&r.key===k)?1000:0),0)]));
-    const candidate=build(i,weights),next=rotations.map((r,j)=>j===i?candidate:r);
+    const candidate=build(i,weightsFor(i),rotations),next=rotations.map((r,j)=>j===i?candidate:r);
     const oldBonus=commonG1Bonus(rotations).total,newBonus=commonG1Bonus(next).total;
-    const count=list=>list.reduce((n,r)=>n+new Set(r.rows.filter(r=>r.grade===100&&r.canWin).map(r=>r.key)).size,0);
+    const count=list=>list.reduce((n,r)=>n+winCount(r.rows),0);
     if(candidate.issues.length<=rotations[i].issues.length&&(newBonus>oldBonus||newBonus===oldBonus&&count(next)>=count(rotations)))rotations=next;
   }
-  const result={rotations,...commonG1Bonus(rotations),red};
+  // 親の案が変わった場合、祖父母の「親の赤」を親の曽祖の配分にそろえ直す。
+  for(const i of [2,3,4,5]){
+    const expected=JSON.stringify(splitGreatGrandparents(rotations[(i-2)>>1]?.preparation)[(i-2)%2]);
+    if(rotations[i].character&&JSON.stringify(rotations[i].preparation.parents)!==expected){
+      rotations=rotations.map((r,j)=>j===i?build(i,weightsFor(i),rotations):r);
+    }
+  }
+  const result={rotations,...commonG1Bonus(rotations),red,redChanges:optimized.changes,plan:optimized.plan};
   cache.set(key,result);if(cache.size>16)cache.delete(cache.keys().next().value);
   return result;
 }

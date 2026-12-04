@@ -135,3 +135,33 @@ test('カレンブーケドールは日経賞ルートだけ春天を自動目�
   assert.equal(nikkei.goals.find(g=>g.order===6).races[0].name,'日経賞');
   assert.equal(nikkei.rows.find(r=>r.goal?.order===7).mode,'automatic');
 });
+
+import {normalizeLineagePlan} from '../dist/engine.js';
+import {splitGreatGrandparents} from '../dist/race-planner.js';
+const cafeState=normalizeState({courseId:'2026-12-cm',characterId:102503,style:'差し'},catalog),cafeAnalysis=analyze(cafeState,catalog);
+const cafeTree=(redMode='compat',patch=()=>({}))=>{const base=suggestLineagePlan(cafeState,cafeAnalysis,catalog);const ids=[113501,107702,107402,106001,100103,101601];
+  return normalizeLineagePlan({...base,nodes:base.nodes.map((n,i)=>({...n,characterId:ids[i],...patch(i)})),manual:true,redMode},catalog,cafeState.characterId);};
+
+test('祖父母の育成に使う親の赤は、親の育成で用意する曽祖の赤と一致する',()=>{
+  const r=planLineageRotations(cafeState,cafeAnalysis,cafeTree());
+  for(const i of [2,3,4,5]){
+    const expected=splitGreatGrandparents(r.rotations[(i-2)>>1].preparation)[(i-2)%2];
+    assert.deepEqual(r.rotations[i].preparation.parents,expected,'node '+i);
+    assert.equal(r.rotations[i].preparation.linked,true);
+  }
+  const all=r.rotations[0].preparation.grandparents.map(f=>f.type).sort();
+  assert.deepEqual([...r.rotations[2].preparation.parents,...r.rotations[3].preparation.parents].map(f=>f.type).sort(),all);
+});
+
+test('手動で指定した赤と距離優先の設定では祖父母の赤を変えない',()=>{
+  const manual=planLineageRotations(cafeState,cafeAnalysis,cafeTree('compat',i=>i>=2?{redFactor:{type:'長距離',stars:3},redAuto:false}:{}));
+  assert.equal(manual.redChanges.length,0);
+  assert.ok(manual.red.targets.slice(2).every(t=>t.type==='長距離'));
+  const distance=planLineageRotations(cafeState,cafeAnalysis,cafeTree('distance'));
+  assert.equal(distance.redChanges.length,0);
+});
+
+test('相性優先で祖父母の赤を変えるのは、親が勝てるGⅠが増える場合だけ',()=>{
+  const r=planLineageRotations(cafeState,cafeAnalysis,cafeTree('compat'));
+  for(const change of r.redChanges)assert.ok(change.after>change.before);
+});

@@ -19,6 +19,7 @@ export function normalizeFarmingProfile(raw, catalog) {
     characterId:char?.id??null,
     supports:normalizeFarmingSupports(profile.supports,catalog,char?.characterId,profile.scenario),
     redFactor:RED_FACTORS.includes(profile.redFactor?.type)?{type:profile.redFactor.type,stars:[1,2,3].includes(profile.redFactor.stars)?profile.redFactor.stars:3}:null,
+    redAuto:profile.redAuto!==false,
     raceGoalChoices:profile.raceGoalChoices&&typeof profile.raceGoalChoices==='object'&&!Array.isArray(profile.raceGoalChoices)?Object.fromEntries(Object.entries(profile.raceGoalChoices).filter(([key,value])=>/^\d{1,2}$/.test(key)&&Number.isInteger(value)&&value>=0&&value<10)):{},
     eventChoices:profile.eventChoices&&typeof profile.eventChoices==='object'&&!Array.isArray(profile.eventChoices)?Object.fromEntries(Object.entries(profile.eventChoices).filter(([k,v])=>k.startsWith('evt_')&&typeof v==='string')):{},
     learned:Array.isArray(profile.learned)?[...new Set(profile.learned.filter(s=>typeof s==='string'))]:[],
@@ -39,7 +40,10 @@ export function normalizeLineagePlan(raw,catalog,mainCharacterId=null) {
     if(character)seen.add(character.characterId);
     return profile;
   });
-  return {nodes,friendSide:plan.friendSide===0?0:1,manual:plan.manual===true,signature:typeof plan.signature==='string'?plan.signature.slice(0,12000):''};
+  const target=Number(plan.compatTarget);
+  return {nodes,friendSide:plan.friendSide===0?0:1,manual:plan.manual===true,signature:typeof plan.signature==='string'?plan.signature.slice(0,12000):'',
+    compatTarget:Number.isInteger(target)&&target>=0&&target<=2000?target:500,ability:plan.ability!==false,redMode:plan.redMode==='distance'?'distance':'compat',
+    locked:Array.from({length:6},(_,i)=>plan.locked?.[i]===true&&!!nodes[i].characterId)};
 }
 
 export function normalizeState(raw, catalog) {

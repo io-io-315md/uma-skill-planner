@@ -5,7 +5,7 @@ export const factorMix=factors=>Object.entries(factors.reduce((out,f)=>{out[f.ty
 
 export function preparationHTML(prep){
   if(!prep)return '';
-  return `<div class="rotation-preparation" aria-label="この因子を育てるための赤因子"><strong>育成に使う赤因子</strong><p><b>親</b> ${escape(factorMix(prep.parents))}</p><p><b>祖父母</b> ${escape(factorMix(prep.grandparents))}</p><p class="rotation-red-total">合計 ${escape(factorMix(prep.factors))}</p><div class="rotation-aptitudes">${prep.changes.map(c=>`<span>${escape(c.type)} ${c.initial}→${c.projected}</span>`).join('')}</div>${!prep.ready?`<p class="rotation-required">${escape(prep.target.type)}赤因子を出すにはAが必要。開始時${prep.outputRank??'不明'}のため育成中の追加継承も必要。</p>`:''}${prep.fixedCount?'<span class="rotation-parent-reference">親はツリーの祖父母2人の赤因子を使用</span>':''}</div>`;
+  return `<div class="rotation-preparation" aria-label="この因子を育てるための赤因子"><strong>育成に使う赤因子</strong><p><b>親</b> ${escape(factorMix(prep.parents))}</p><p><b>祖父母</b> ${escape(factorMix(prep.grandparents))}</p><p class="rotation-red-total">合計 ${escape(factorMix(prep.factors))}</p><div class="rotation-aptitudes">${prep.changes.map(c=>`<span>${escape(c.type)} ${c.initial}→${c.projected}</span>`).join('')}</div>${!prep.ready?`<p class="rotation-required">${escape(prep.target.type)}赤因子を出すにはAが必要。開始時${prep.outputRank??'不明'}のため育成中の追加継承も必要。</p>`:''}${prep.fixedCount?`<span class="rotation-parent-reference">${prep.linked?'親の赤は、ツリーの親を育成するときに用意する曽祖の赤と同じ':'親はツリーの祖父母2人の赤因子を使用'}</span>`:''}</div>`;
 }
 
 const modeLabels={reserve:'予約する',automatic:'自動目標',branch:'分岐で選択',random:'抽選目標',conditional:'条件付き目標','conditional-branch':'条件で変わる目標'};

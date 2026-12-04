@@ -16,6 +16,7 @@ import { loadLiveData, applyLiveData } from './live-data.js';
 import { planLineageRotations, exportRotation } from './race-planner.js';
 import {scenarioChoiceHTML} from './scenario-ui.js';
 import { createStaminaUI } from './stamina-ui.js';
+import { createRelationIndex } from './compatibility.js';
 
 const $ = id => document.getElementById(id);
 const escape = v => String(v ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
@@ -25,7 +26,10 @@ let catalog, state, analysis, factorUI, lineageUI, tierUI, staminaUI, supportUsa
 let view = 'factor', category = 'すべて', priorityFilter = 'all', query = '', showExcluded = false;
 let picker = { kind:'character', slot:0, type:'すべて', context:'main' };
 let toastTimer;
-let liveSource='bundled',refreshing=false;
+let liveSource='bundled',refreshing=false,relations=null;
+async function loadRelations(){
+  try{const response=await fetch(new URL('./data/relations.json',import.meta.url),{cache:'no-store',signal:AbortSignal.timeout(8000)});if(response.ok)relations=createRelationIndex(await response.json())??relations;}catch{}
+}
 const liveStorage={getItem:key=>localStorage.getItem(key),setItem:(key,value)=>localStorage.setItem(key,value)};
 
 function toast(message) { $('toast').textContent = message; $('toast').hidden = false; clearTimeout(toastTimer); toastTimer = setTimeout(() => $('toast').hidden = true, 4300); }
@@ -54,7 +58,7 @@ async function refreshLiveData(){
     const nextCatalog=await response.json();
     const live=await loadLiveData(nextCatalog,{storage:liveStorage});
     if(!live.data){liveSource='cache';toast('更新データを取得できませんでした。現在のデータを保持しています。');return;}
-    applyLiveData(live.data);catalog=nextCatalog;liveSource=live.source;
+    applyLiveData(live.data);catalog=nextCatalog;liveSource=live.source;await loadRelations();
     supportUsage=createSupportUsageIndex(catalog);
     state=applyMainDeck(normalizeState(state,catalog),catalog,MAIN_DECK_GUIDE);persist();
     toast(live.source==='network'?'開催条件・推奨編成・不足因子を更新しました。':'更新できないため、前回のデータで再編成しました。');
@@ -185,10 +189,12 @@ function renderPicker() {
     ? selectSupportCandidates(catalog.supports,{context:picker.context==='main'?'main':'farming',traineeCharacterId:char?.characterId,excludedCharacterIds:selectedChars,type:picker.type,query:text,usageIndex:supportUsage,
       usageFilter:picker.allUsage?null:{distance:picker.distance,style:picker.style,dirtOnly:picker.dirtOnly,surface:picker.dirtOnly?'ダート':analysis.course.surface}})
     : catalog.characters.filter(c=>(picker.context==='main'||c.characterId!==mainChar?.characterId)&&!lineageExcluded.has(c.characterId)&&matchesCharacterName(c,text)).sort((a,b)=>a.characterId-b.characterId||a.id-b.id);
+  const compatValue=kind==='character'&&picker.context==='lineage'?new Map(candidates.map(c=>[c.id,lineageUI.candidateValue(c.characterId)])):null;
+  if(compatValue&&[...compatValue.values()].some(v=>v!==null))candidates.sort((a,b)=>(compatValue.get(b.id)??-1)-(compatValue.get(a.id)??-1)||a.characterId-b.characterId||a.id-b.id);
   $('picker-results').classList.toggle('character-picker-grid',kind==='character');
   renderUsageFilters(kind==='support'&&picker.context==='main');
   $('picker-filters').innerHTML = kind === 'support' ? ['すべて','speed','stamina','power','guts','wit','friend','group'].map(type => `<button class="category-button ${picker.type === type ? 'active' : ''}" data-picker-type="${type}">${TYPE_LABELS[type] ?? type}</button>`).join('') : '';
-  $('picker-results').innerHTML = `<p class="picker-summary">${candidates.length}件${kind === 'support' ? ` / ${picker.context==='main'?'SSRのみ':'SSR・SR・R'} / 実装日の新しい順` : ''}</p>` + candidates.map(c =>kind==='support'?renderSupportCandidate(c):`<button class="picker-result character-picker-result" data-pick="${c.id}">${artwork(c)}<span class="picker-result-name"><small>${escape(c.title)}</small><strong>${escape(c.characterName)}</strong></span></button>`).join('');
+  $('picker-results').innerHTML = `<p class="picker-summary">${candidates.length}件${kind === 'support' ? ` / ${picker.context==='main'?'SSRのみ':'SSR・SR・R'} / 実装日の新しい順` : compatValue?' / この枠に入れた場合の素の相性（7項目の合計）が高い順':''}</p>` + candidates.map(c =>kind==='support'?renderSupportCandidate(c):`<button class="picker-result character-picker-result" data-pick="${c.id}">${artwork(c)}<span class="picker-result-name"><small>${escape(c.title)}</small><strong>${escape(c.characterName)}</strong>${compatValue?.get(c.id)!=null?`<small class="picker-compat">素の相性 ${compatValue.get(c.id)}</small>`:''}</span></button>`).join('');
   if(!candidates.length)$('picker-results').innerHTML+='<p class="picker-empty">該当するカードはありません。種類・用途・検索条件を変更してください。</p>';
 }
 
@@ -284,6 +290,7 @@ async function boot() {
   try {
     const response=await fetch(new URL('./data/catalog.json',import.meta.url),{cache:'no-store'});if(!response.ok)throw new Error(`HTTP ${response.status}`);
     catalog=await response.json();
+    await loadRelations();
     Object.assign(SOURCES,MAIN_DECK_GUIDE.sources);
     const live=await loadLiveData(catalog,{storage:liveStorage});
     if(live.data)applyLiveData(live.data);liveSource=live.source;
@@ -292,7 +299,7 @@ async function boot() {
     state=normalizeState(saved,catalog);
     state=applyMainDeck(state,catalog,MAIN_DECK_GUIDE);persist();
     factorUI=createFactorUI({catalog,getState:()=>state,update,openPicker});
-    lineageUI=createLineageUI({catalog,getState:()=>state,update,openPicker,openFactor:name=>factorUI.open(name)});
+    lineageUI=createLineageUI({catalog,getState:()=>state,update,openPicker,openFactor:name=>factorUI.open(name),getRelations:()=>relations});
     staminaUI=createStaminaUI({getState:()=>state,getAnalysis:()=>analysis,onChange:patch=>{state={...state,...patch};persist();}});
     tierUI=createTierUI({catalog,getCourse:()=>analysis.course,getCharacterId:()=>state.characterId,onSelect:(characterId,style)=>{
       const old=state.supports.filter(Boolean).length;
