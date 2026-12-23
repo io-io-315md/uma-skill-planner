@@ -8,7 +8,7 @@ import {starsToRank,canRaceWithPreparation,commonG1Bonus,planLineageRotations,no
 import {preparationHTML,rotationPopupHTML} from '../dist/race-ui.js';
 
 const catalog=JSON.parse(fs.readFileSync(new URL('../dist/data/catalog.json',import.meta.url)));
-const state=normalizeState({characterId:107601,style:'差し'},catalog),analysis=analyze(state,catalog);
+const state=normalizeState({courseId:'2026-12-cm',characterId:107601,style:'差し'},catalog),analysis=analyze(state,catalog);
 const plan=suggestLineagePlan(state,analysis,catalog),result=planLineageRotations(state,analysis,plan);
 const character=id=>catalog.characters.find(c=>c.characterId===id);
 

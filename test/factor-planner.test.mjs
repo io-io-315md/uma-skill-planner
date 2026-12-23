@@ -5,7 +5,7 @@ import {analyze,normalizeState,acquisitionRoutes,eventChoicesForPurpose,normaliz
 import {suggestFactorPlan,analyzeFactorPlan,factorPlanKey,candidateSources,completeFactorChoices,refreshFarmingPolicy} from '../dist/factor-planner.js';
 import {FARMING_POLICY} from '../dist/farming-policy.js';
 const catalog=JSON.parse(fs.readFileSync(new URL('../dist/data/catalog.json',import.meta.url)));
-const main=patch=>normalizeState({characterId:107601,style:'差し',supports:[30317,30304,30306,30302,30283,30323],...patch},catalog);
+const main=patch=>normalizeState({courseId:'2026-12-cm',characterId:107601,style:'差し',supports:[30317,30304,30306,30302,30283,30323],...patch},catalog);
 const find=(analysis,name)=>analysis.rows.find(r=>r.name===name);
 
 test('本育成で金と引き換えになる白択を除外し、因子周回では選択できる',()=>{

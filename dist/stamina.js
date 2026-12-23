@@ -14,7 +14,7 @@ export const MAX_STAMINA = 3000;
 export const STAMINA_CHECK_FRACTION = 10 / 24;
 export const RECOVERY_PERCENT = { gold: 5.5, white: 1.5, none: 0, circle: 1.5, double: 3.5 };
 
-// GameTora JP racetracks.7d2f3355.json: courses 10810, 10506, 10606.
+// GameTora JP racetracks.7d2f3355.json: courses 10810, 10506, 10606. 船橋(11404)はU-toolsのコース構成と補正ステータス。坂はU-toolsに記載がなく、GameWithは下り坂なしと説明。
 // Tuples contain start/end in metres and the corner number or slope percent.
 const COURSE_PROFILES = {
   '京都/芝/3000': { stats: ['power', 'wit'], corners: [[261, 511, 3], [511, 761, 4], [1250, 1450, 1], [1450, 1650, 2], [2100, 2350, 3], [2350, 2597, 4]],
@@ -23,6 +23,7 @@ const COURSE_PROFILES = {
     slopes: [[621, 731, 2], [825, 1025, 1.5], [1125, 1525, -1.5], [2325, 2435, 2]] },
   '東京/芝/2400': { stats: [], corners: [[325, 575, 1], [575, 900, 2], [1350, 1625, 3], [1625, 1875, 4]],
     slopes: [[0, 40, 1.5], [1125, 1200, 2], [1250, 1500, -1.5], [1950, 2100, 1.5]] },
+  '船橋/ダート/2400': { stats: ['stamina'], corners: [[370, 540, 3], [540, 690, 4], [1060, 1240, 1], [1240, 1400, 2], [1770, 1940, 3], [1940, 2092, 4]], slopes: [] },
 };
 const FLAT = { stats: [], slopes: [] };
 const POWER_PENALTIES = { 芝: [0, 50, 50, 50], ダート: [100, 50, 100, 100] };

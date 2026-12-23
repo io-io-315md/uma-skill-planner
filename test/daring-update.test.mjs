@@ -29,12 +29,12 @@ test('1月のデアタクはノーリーズンを使い、自前進化で補え�
   assert.ok(row('黄金を訪ねて'));
 });
 
-test('11月の保存を12月へ補正し、履歴とチェックを保持する',()=>{
+test('終了した11月の保存を最初の開催へ補正し、履歴とチェックを保持する',()=>{
   const state=normalizeState({courseId:'2026-11-loh',characterId:107501,prepared:['レースの真髄・体'],plans:[{label:'11月の記録',state:{courseId:'2026-11-loh'}}]},catalog);
-  assert.equal(state.courseId,'2026-12-cm');
+  assert.equal(state.courseId,'2027-01-cm');
   assert.deepEqual(state.prepared,['レースの真髄・体']);
   assert.equal(state.plans[0].state.courseId,'2026-11-loh');
   assert.ok(!COURSES.some(c=>c.id==='2026-11-loh'));
   assert.ok(RECOMMENDATIONS.every(r=>r.courses.every(id=>COURSES.some(c=>c.id===id))));
-  assert.equal(analyze(state,catalog).rows.some(r=>r.status==='native-acceleration'),false,'中距離進化を長距離の加速に流用しない');
+  assert.equal(analyze({...state,courseId:'2026-12-cm'},catalog).rows.some(r=>r.status==='native-acceleration'),false,'中距離進化を長距離の加速に流用しない');
 });

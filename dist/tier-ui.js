@@ -6,7 +6,8 @@ export function createTierUI({catalog,getCourse,getCharacterId,onSelect}) {
   const dialog=$('tier-dialog'), trigger=$('tier-button');
   const close=$('close-tier');
   const characters=new Map(catalog.characters.map(c=>[c.id,c]));
-  const courseLabel=c=>c.month+'月 '+c.type+' / '+c.venue+' '+c.surface+c.distance.toLocaleString()+'m';
+  const eventDate=c=>c.day?Number(c.month)+'/'+c.day:Number(c.month)+'月';
+  const courseLabel=c=>eventDate(c)+' '+c.type+' / '+c.venue+' '+c.surface+c.distance.toLocaleString()+'m';
   const sourceLink=(id,note)=>'<a href="'+escape(TIER_SOURCES[id].url)+'" target="_blank" rel="noopener noreferrer">'+escape(TIER_SOURCES[id].name)+' ↗</a>'+(note?'<span>'+escape(note)+'</span>':'');
   let returnToPicker=null;
   function card(entry) {
@@ -36,7 +37,7 @@ export function createTierUI({catalog,getCourse,getCharacterId,onSelect}) {
   }
   function renderDialog() {
     const c=getCourse(),board=getCourseTier(c);
-    $('tier-course').textContent=board?courseLabel(c):c.month+'月 '+c.type;
+    $('tier-course').textContent=board?courseLabel(c):eventDate(c)+' '+c.type;
     if(!board) {
       $('tier-content').innerHTML=c.confirmed?'<div class="tier-pending"><h3>このコースは調査待ち</h3><p>現在の開催条件に対応するTierはまだ掲載していません。</p></div>':'<div class="tier-pending"><h3>コース詳細発表待ち</h3><p>競馬場・距離が未発表のため、有力ウマのTierはまだ掲載していません。</p></div>';
       return;
@@ -53,7 +54,7 @@ export function createTierUI({catalog,getCourse,getCharacterId,onSelect}) {
         '</span></th><td><div class="tier-cards">'+board.entries.filter(e=>e.tier===tier).map(card).join('')+'</div></td></tr>').join('')+
       '</tbody></table><div class="tier-bottom"><p class="tier-disagreement">'+escape(board.context)+' '+escape(board.disagreement)+
       '</p><details class="tier-sources"><summary>参照した攻略情報・公開日（'+board.sourceIds.length+'資料）</summary><p>本文の対象コース・距離・衣装を確認。距離全体の性能評価を用いた暫定表は、表の説明に明記しています。</p>'+
-      board.sourceIds.map(id=>{const s=TIER_SOURCES[id];return '<div>'+sourceLink(id)+'<small>'+escape(s.title)+'</small><small>公開 '+escape(s.publishedAt)+' / 内容の基準日 '+escape(s.contentAsOf)+' / '+escape(s.scope)+'</small><p>'+escape(s.note)+'</p></div>';}).join('')+
+      board.sourceIds.map(id=>{const s=TIER_SOURCES[id];return '<div>'+sourceLink(id)+'<small>'+escape(s.title)+'</small><small>'+(s.publishedAt?'公開 '+escape(s.publishedAt)+' / ':'')+'内容の基準日 '+escape(s.contentAsOf)+' / '+escape(s.scope)+'</small><p>'+escape(s.note)+'</p></div>';}).join('')+
       '</details></div>';
   }
   function open(onBack=null) {

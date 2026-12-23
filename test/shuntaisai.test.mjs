@@ -11,7 +11,7 @@ import {COURSE_TIERS} from '../dist/character-tiers.js';
 import {scenarioChoiceHTML} from '../dist/scenario-ui.js';
 const catalog=JSON.parse(fs.readFileSync(new URL('../dist/data/catalog.json',import.meta.url)));
 const index=createIndex(catalog),skill=name=>index.normalByName.get(name)?.id;
-const main=(style,patch={})=>applyMainDeck(normalizeState({characterId:107601,style,...patch},catalog),catalog);
+const main=(style,patch={})=>applyMainDeck(normalizeState({courseId:'2026-12-cm',characterId:107601,style,...patch},catalog),catalog);
 
 test('旧固定たづなを吾妻へ移行し、他5枚と保存スナップショット・準備チェックを保つ',()=>{
   const supports=[30302,30311,30304,30322,30289,30305],snapshot={supports:[...supports]};
@@ -52,7 +52,7 @@ test('マヤノは汎用候補として後方にも表示し、金3択は同時�
   const mayano=index.supports.get(30322),event=mayano.events.find(e=>e.id==='evt_30322_arrows3');
   assert.equal(event.choices.length,3);
   for(const [i,name]of ['機転','希代の才覚','アドバンテージ'].entries()){
-    const state=normalizeState({characterId:107601,style:'差し',supports:[30322],eventChoices:{[event.id]:event.choices[i].id}},catalog);
+    const state=normalizeState({courseId:'2026-12-cm',characterId:107601,style:'差し',supports:[30322],eventChoices:{[event.id]:event.choices[i].id}},catalog);
     const routes=acquisitionRoutes(state,index);
     assert.ok(routes.has(skill('英俊豪傑'))&&routes.has(skill(name)));
     for(const other of ['機転','希代の才覚','アドバンテージ'].filter(n=>n!==name))assert.ok(!routes.has(skill(other)));
@@ -102,7 +102,7 @@ test('前シナリオの編成データをキャッシュから再適用せず�
   assert.equal(result.source,'bundled');assert.equal(result.data,null);
 });
 
-test('12月の新ダスカを複数資料で評価し、東京2400と4月の予定も反映する',()=>{
+test('中山の新ダスカを複数資料で評価し、東京2400と4月の予定も反映する',()=>{
   const dec=COURSE_TIERS['2026-12-cm'],daiwa=dec.entries.find(e=>e.characterId===100903);
   assert.equal(daiwa.tier,'S');assert.equal(daiwa.opinions.length,2);assert.ok(dec.sourceIds.includes('decemberLab'));
   const jan=COURSES.find(c=>c.id==='2027-01-cm');assert.equal(jan.distance,2400);assert.equal(jan.venue,'東京');assert.equal(jan.confirmed,true);

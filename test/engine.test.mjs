@@ -2,11 +2,15 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import fs from 'node:fs';
 import { analyze, normalizeState, createIndex, acquisitionRoutes, exportChecklist } from '../dist/engine.js';
+import { COURSES, STYLES } from '../dist/recommendations.js';
 const catalog=JSON.parse(fs.readFileSync(new URL('../dist/data/catalog.json',import.meta.url)));
-const make=patch=>normalizeState(patch,catalog);
+// 中山2500mの判定を既定で確認する。開催順による初期値は個別のテストで確認する。
+const make=patch=>normalizeState({courseId:'2026-12-cm',...patch},catalog);
 const row=(analysis,name)=>analysis.rows.find(r=>r.name===name);
 
-test('12月を初期表示し、1月は左回り・中距離へ切り替える',()=>{
+test('最初の開催を初期表示し、東京は左回り・中距離、中山は右回り・長距離で判定する',()=>{
+  assert.deepEqual(COURSES.map(c=>c.id),['2027-01-cm','2026-12-cm','2027-02-loh','2027-03-cm','2027-04-cm','2027-05-loh']);
+  assert.equal(normalizeState({},catalog).courseId,'2027-01-cm');
   const jan=analyze(make({courseId:'2027-01-cm'}),catalog),dec=analyze(make({}),catalog);
   assert.ok(row(jan,'左回り○'));assert.ok(row(jan,'中距離直線○'));
   assert.ok(!row(jan,'右回り○'));assert.ok(!row(jan,'超長距離回復○'));
@@ -14,7 +18,7 @@ test('12月を初期表示し、1月は左回り・中距離へ切り替える',
   assert.ok(!row(dec,'超長距離回復○'));assert.ok(!row(dec,'登山家'));
 });
 test('未発表コースでは推奨と不足件数を出さない',()=>{
-  for(const id of ['2027-02-loh','2027-03-cm','2027-04-cm']){const a=analyze(make({courseId:id}),catalog);assert.equal(a.rows.length,0);assert.equal(a.counts.factor,0);}
+  for(const id of ['2027-03-cm','2027-04-cm','2027-05-loh']){const a=analyze(make({courseId:id}),catalog);assert.equal(a.rows.length,0);assert.equal(a.counts.factor,0);}
 });
 test('先行と追込の加速を混ぜない',()=>{
   assert.ok(row(analyze(make({style:'先行'}),catalog),'勇気の一歩'));
@@ -54,7 +58,7 @@ test('継承元の衣装はDBを優先し、本体固有と同キャラ不可を
   assert.equal(row(analyze(make({characterId:106801,style:'逃げ'}),catalog),'勝ち鬨ワッショイ！').status,'own-unique');
   assert.equal(row(analyze(make({characterId:106802,style:'逃げ'}),catalog),'勝ち鬨ワッショイ！').status,'incompatible');
 });
-test('12月の9人立ての順位条件を表示する',()=>{
+test('中山の9人立ての順位条件を表示する',()=>{
   assert.match(row(analyze(make({style:'差し',courseId:'2026-12-cm'}),catalog),'がむしゃら').note,/4〜9位/);
 });
 test('別経路・見送り・準備チェックを出力に反映する',()=>{
@@ -66,7 +70,7 @@ test('別経路・見送り・準備チェックを出力に反映する',()=>{
 });
 test('不正な保存値と未対応IDを補正する',()=>{
   const state=make({courseId:'bad',style:'大逃げ',characterId:999,supports:[999],eventChoices:null,awakening:99,prepared:'bad',plans:[null,{label:'x',state:{}},'bad']});
-  assert.equal(state.courseId,'2026-12-cm');assert.equal(state.style,'先行');assert.equal(state.characterId,null);assert.equal(state.awakening,5);assert.deepEqual(state.supports,[null,null,null,null,null,30323]);assert.deepEqual(state.prepared,[]);assert.equal(state.plans.length,1);
+  assert.equal(state.courseId,'2027-01-cm');assert.equal(state.style,'先行');assert.equal(state.characterId,null);assert.equal(state.awakening,5);assert.deepEqual(state.supports,[null,null,null,null,null,30323]);assert.deepEqual(state.prepared,[]);assert.equal(state.plans.length,1);
 });
 test('覚醒Lv6/7と旧カードを扱える',()=>{
   assert.equal(make({characterId:100101,awakening:1}).awakening,7);
@@ -97,4 +101,18 @@ test('ファインの白択は因子周回だけで使い、本育成の真髄�
   assert.ok(exportChecklist(state,a).split('親からの継承候補')[0].includes('レースの真髄・体'));
   assert.ok(row(a,'レースの真髄・体').alternateEvents.some(e=>e.supportId===30283));
   assert.equal(row(analyze(state,catalog,{purpose:'factor'}),'レースの真髄・体').status,'available');
+});
+test('船橋ダート2400mは直線の終盤加速を高にし、芝・右回り・コーナー加速を混ぜない',()=>{
+  const course=COURSES.find(c=>c.id==='2027-02-loh');
+  assert.equal(course.confirmed,true);assert.equal(course.runners,12);assert.equal(course.going,'ランダム');
+  const main={先行:'勇気の一歩',差し:'影より速く',追込:'直線一気'};
+  for(const style of STYLES){
+    const a=analyze(make({courseId:course.id,style}),catalog);
+    for(const name of ['左回り○','冬ウマ娘○'])assert.equal(row(a,name).priority,1);
+    for(const name of ['右回り○','良バ場○','晴れの日○','超長距離回復○','中山レース場○'])assert.ok(!row(a,name),name);
+    assert.ok(row(a,'ダート直線○')&&row(a,'船橋レース場○'));
+    for(const [other,name] of Object.entries(main)){
+      if(other===style)assert.equal(row(a,name).priority,1);else assert.ok(!row(a,name),name);
+    }
+  }
 });

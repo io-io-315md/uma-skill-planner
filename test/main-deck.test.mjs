@@ -7,9 +7,9 @@ import { MAIN_DECK_GUIDE } from '../dist/main-deck-data.js';
 import { COURSES, STYLES } from '../dist/recommendations.js';
 import { skillMatchesRace } from '../dist/support-usage.js';
 const catalog=JSON.parse(fs.readFileSync(new URL('../dist/data/catalog.json',import.meta.url)));
-const main=patch=>normalizeState({characterId:107601,style:'差し',...patch},catalog);
+const main=patch=>normalizeState({courseId:'2026-12-cm',characterId:107601,style:'差し',...patch},catalog);
 
-test('12月・1月の4脚質でSSR6枠を自動設定し、自前吾妻・レンタル位置・併用制限を守る',()=>{
+test('中山・東京の4脚質でSSR6枠を自動設定し、自前吾妻・レンタル位置・併用制限を守る',()=>{
   for(const courseId of ['2026-12-cm','2027-01-cm'])for(const style of STYLES){
     const state=main({courseId,style}),before=structuredClone(state),p=applyMainDeck(state,catalog);
     assert.deepEqual(state,before);assert.equal(p.mainDeck.mode,'auto');assert.equal(p.mainDeck.status,'reviewed');
@@ -72,8 +72,18 @@ test('準備チェックだけの変更では手動編成を上書きせず、�
   assert.ok(analyze(changed,catalog).rows.some(r=>r.name==='冬ウマ娘○'));assert.ok(!analyze(changed,catalog).rows.some(r=>r.name==='秋ウマ娘○'));
 });
 test('コース詳細未発表のイベントは暫定編成とし、コース別スキルを捏造しない',()=>{
-  const state=applyMainDeck(main({courseId:'2027-02-loh'}),catalog);
+  const state=applyMainDeck(main({courseId:'2027-03-cm'}),catalog);
   assert.equal(state.mainDeck.status,'provisional');assert.equal(state.supports.filter(Boolean).length,6);
   assert.deepEqual(analyze(state,catalog).rows,[]);
   const empty=suggestMainDeck(normalizeState({},catalog),catalog);assert.equal(empty.status,'unselected');
+});
+test('編成例を確認していない船橋ダートは初期案と表示し、合わない金スキル択を選ばない',()=>{
+  const course=COURSES.find(c=>c.id==='2027-02-loh'),index=createIndex(catalog);
+  for(const style of STYLES){
+    const p=applyMainDeck(main({courseId:course.id,style}),catalog);
+    assert.equal(p.mainDeck.status,'provisional');assert.equal(p.supports.filter(Boolean).length,6);
+    for(const reason of p.mainDeck.reasons)for(const name of reason.gold){
+      assert.ok(skillMatchesRace(catalog.skills.find(s=>s.name===name&&s.rarity===2),course,style),name);
+    }
+  }
 });

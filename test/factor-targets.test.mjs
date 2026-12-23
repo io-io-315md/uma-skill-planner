@@ -5,7 +5,7 @@ import {analyze,normalizeState,normalizeFarmingProfile} from '../dist/engine.js'
 import {suggestLineagePlan,exportLineagePlan} from '../dist/lineage-planner.js';
 import {analyzeRedPlan,starsToA,projectedAptitude,redFactorDetails} from '../dist/factor-targets.js';
 const catalog=JSON.parse(fs.readFileSync(new URL('../dist/data/catalog.json',import.meta.url)));
-const state=normalizeState({characterId:107601,style:'差し',supports:[30317,30304,30306,30302,30287,30323]},catalog);
+const state=normalizeState({courseId:'2026-12-cm',characterId:107601,style:'差し',supports:[30317,30304,30306,30302,30287,30323]},catalog);
 
 test('赤因子は距離Sを狙う配分を基本にし、各個体の準備とフレンド条件にも出力できる',()=>{
   const analysis=analyze(state,catalog),plan=suggestLineagePlan(state,analysis,catalog),red=analyzeRedPlan(state,analysis,plan);
@@ -47,11 +47,11 @@ test('赤因子の手動設定・星目標とSR/Rを保存し、吾妻を欠落�
   assert.equal(redFactorDetails(p,analyze(state,catalog)).type,'ダート');
 });
 
-test('自制心を中にし、12月のスピード緑と真髄体を高に保つ',()=>{
+test('自制心を中にし、中山のスピード緑と真髄体を高に保つ',()=>{
   for(const style of ['逃げ','先行','差し','追込']){
     const a=analyze({...state,style},catalog),jisei=a.rows.find(r=>r.name==='自制心');
     assert.equal(jisei.priority,2);assert.match(jisei.priorityReason,/掛かり/);
     for(const name of ['右回り○','冬ウマ娘○','レースの真髄・体'])assert.equal(a.rows.find(r=>r.name===name).priority,1);
   }
-  assert.equal(analyze({...state,courseId:'2026-12-cm'},catalog).rows.find(r=>r.name==='自制心').priority,2);
+  assert.equal(analyze({...state,courseId:'2027-01-cm'},catalog).rows.find(r=>r.name==='自制心').priority,2);
 });

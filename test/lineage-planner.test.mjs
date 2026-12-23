@@ -7,7 +7,7 @@ import { suggestCoverageDeck, suggestLineagePlan, analyzeLineagePlan, analyzeCov
 import { FARMING_POLICY } from '../dist/farming-policy.js';
 
 const catalog=JSON.parse(fs.readFileSync(new URL('../dist/data/catalog.json',import.meta.url)));
-const main=patch=>normalizeState({characterId:107601,style:'差し',supports:[30317,30304,30306,30302,30287,30323],...patch},catalog);
+const main=patch=>normalizeState({courseId:'2026-12-cm',characterId:107601,style:'差し',supports:[30317,30304,30306,30302,30287,30323],...patch},catalog);
 const row=(id,priority=1)=>({name:`skill${id}`,skillId:id,priority,status:'factor',factorEligible:true});
 const support=(id,skills,rarity='SSR',extra={})=>({id,characterId:1000+id,name:`support${id}`,characterName:`support${id}`,type:'power',rarity,hintSkills:skills,eventSkills:[],events:[],...extra});
 function fixture(supports,rows){const data={supports,characters:[{id:1,characterId:1,name:'parent',characterName:'parent',innate:[],awakening:[],eventSkills:[]}],skills:rows.map(r=>({id:r.skillId,name:r.name,rarity:1}))};return {catalog:data,analysis:{index:createIndex(data),rows}};}
@@ -113,7 +113,7 @@ test('サポカに取得元のない連綿を自前の祖父母で、真髄力�
   assert.ok(analyzeLineagePlan(supportOnly,analysis).missing.some(r=>r.name==='レースの真髄・力'));
 });
 
-test('本体育成のキャラと同じ継承元は親・祖父母に提案せず、12月にも条件を混ぜない',()=>{
+test('本体育成のキャラと同じ継承元は親・祖父母に提案せず、中山にも条件を混ぜない',()=>{
   const state=main({characterId:113501,courseId:'2026-12-cm'}),analysis=analyze(state,catalog),p=suggestLineagePlan(state,analysis,catalog),r=analyzeLineagePlan(p,analysis);
   assert.ok(!p.nodes.some(n=>analysis.index.characters.get(n.characterId).characterId===1135));
   assert.ok(!r.inheritance.some(r=>r.name==='黄金を訪ねて'));

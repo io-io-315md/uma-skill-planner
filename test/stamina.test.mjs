@@ -4,18 +4,19 @@ import fs from 'node:fs';
 import { COURSES } from '../dist/recommendations.js';
 import { createIndex, normalizeState } from '../dist/engine.js';
 import { lineagePlanKey } from '../dist/lineage-planner.js';
-import { estimateMinimumStamina, STAMINA_CHECK_FRACTION } from '../dist/stamina.js';
+import { estimateMinimumStamina, STAMINA_CHECK_FRACTION, staminaCourseProfile } from '../dist/stamina.js';
 import { planStaminaRecoveries } from '../dist/stamina-skills.js';
 
 const catalog = JSON.parse(fs.readFileSync(new URL('../dist/data/catalog.json', import.meta.url), 'utf8'));
 const index = createIndex(catalog);
-const [nakayama, tokyo, pending] = COURSES;
+const courseOf = id => COURSES.find(c => c.id === id);
+const [nakayama, tokyo, funabashi, pending] = ['2026-12-cm', '2027-01-cm', '2027-02-loh', '2027-03-cm'].map(courseOf);
 const kyoto={confirmed:true,venue:'京都',surface:'芝',distance:3000,distanceType:'長距離',going:'ランダム'};
 const flat = { confirmed: true, surface: '芝', distance: 1600, going: '良' };
 const baseSettings = { speed: 1000, guts: 800, aptitude: 'A', midCost: 0 };
 
 function recoveryPlan(patch) {
-  const state = normalizeState(patch, catalog);
+  const state = normalizeState({ courseId: '2026-12-cm', ...patch }, catalog);
   const course = COURSES.find(c => c.id === state.courseId);
   return planStaminaRecoveries(state, { course, index }, state.staminaSettings, lineagePlanKey(state));
 }
@@ -104,9 +105,22 @@ test('50%の継承固有は早発扱いせず、距離限定の回復分岐を�
   assert.ok(inherited.at >= 0.5);
   assert.equal(inherited.chosen.earlyAt, null);
   const tidebreaker = course => {
-    const state=normalizeState({characterId:108902,style:'先行'},catalog);
+    const state=normalizeState({courseId:'2026-12-cm',characterId:108902,style:'先行'},catalog);
     return planStaminaRecoveries(state,{course,index},state.staminaSettings,lineagePlanKey(state)).rows.find(row=>row.groupId===110891);
   };
   assert.equal(tidebreaker(kyoto).chosen.percent, 5.5);
   assert.equal(tidebreaker(nakayama), undefined);
+});
+
+test('船橋ダート2400mはコース形状を使い、ランダムのバ場は選んだ状態で試算する', () => {
+  const profile = staminaCourseProfile(funabashi);
+  assert.deepEqual(profile.stats, ['stamina']);
+  assert.deepEqual(profile.slopes, []);
+  assert.ok(profile.corners.every(([from, to]) => from < to && to <= funabashi.distance));
+  assert.ok(!profile.corners.some(([from, to]) => from <= 1600 && 1600 < to), '終盤開始の1600mは直線');
+  const good = estimateMinimumStamina(funabashi, '差し', { going: '良' });
+  const heavy = estimateMinimumStamina(funabashi, '差し', { going: '不良' });
+  assert.equal(good.fixedGoing, false);
+  assert.equal(good.hasCourseProfile, true);
+  assert.ok(good.minimum < heavy.minimum);
 });

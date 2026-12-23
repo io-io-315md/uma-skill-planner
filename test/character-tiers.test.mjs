@@ -5,7 +5,7 @@ import { COURSES, STYLES } from '../dist/recommendations.js';
 import { COURSE_TIERS, TIER_ORDER, TIER_SOURCES, TIER_VERIFIED_AT, getCourseTier } from '../dist/character-tiers.js';
 const catalog=JSON.parse(fs.readFileSync(new URL('../dist/data/catalog.json',import.meta.url)));
 
-test('12月の10衣装を当該開催の複数資料・noteで評価し、各意見の参照先を明示する',()=>{
+test('各開催の衣装を当該開催の複数資料・noteで評価し、各意見の参照先を明示する',()=>{
   const december=COURSE_TIERS['2026-12-cm'];
   assert.equal(december.entries.length,10);
   assert.deepEqual([...new Set(december.entries.map(e=>e.tier))].sort(),TIER_ORDER.toSorted());
@@ -29,12 +29,15 @@ test('12月の10衣装を当該開催の複数資料・noteで評価し、各意
   }
 });
 
-test('11月の画面を終了し、1月はデアタク実装後の暫定比較と明示する',()=>{
+test('11月の画面を終了し、東京2400mは12衣装を開催向けの資料で比較する',()=>{
   assert.ok(!COURSES.some(course=>course.id==='2026-11-loh'));
   assert.equal(COURSE_TIERS['2026-11-loh'],undefined);
   assert.equal(TIER_SOURCES.kyotoLab.url,'https://umamusumelabo.com/event/loh/loh-kyoto3000-202611');
   const jan=COURSE_TIERS['2027-01-cm'];
-  assert.equal(jan.partial,true);
+  assert.equal(jan.partial,undefined);assert.equal(jan.entries.length,12);
+  assert.deepEqual(jan.entries.filter(e=>e.tier==='S').map(e=>e.characterId),[112901,107501,101703]);
+  assert.ok(jan.sourceIds.filter(id=>TIER_SOURCES[id].contentAsOf>='2026-12-22').length>=2);
+  assert.equal(getCourseTier(COURSES.find(c=>c.id==='2027-02-loh')),null,'比較資料が揃うまで船橋のTierは載せない');
   assert.equal(jan.entries.find(e=>e.characterId===107501).tier,'S');
   assert.equal(catalog.characters.find(c=>c.id===107501).title,'[白光のレガリア]');
   const top=COURSE_TIERS['2026-12-cm'].entries.filter(e=>e.tier==='S').map(e=>e.characterId);
