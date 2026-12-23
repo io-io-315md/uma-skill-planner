@@ -1,0 +1,24 @@
+name: Collect game data
+on:
+  workflow_dispatch:
+  push:
+    branches: ['claude/**']
+    paths:
+      - tools/collect-update.mjs
+      - .github/workflows/collect.yml
+permissions:
+  contents: read
+jobs:
+  collect:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v6
+      - uses: actions/setup-node@v6
+        with:
+          node-version: '24'
+      - run: node tools/collect-update.mjs
+      - uses: actions/upload-artifact@v4
+        with:
+          name: research
+          path: research
+          retention-days: 3
