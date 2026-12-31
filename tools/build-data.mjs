@@ -3,7 +3,7 @@ import path from 'node:path';
 import { enrichSupportSkills } from './enrich-support-skills.mjs';
 import { writeStaminaRecoveries } from './build-stamina-recoveries.mjs';
 const root = path.resolve(import.meta.dirname, '..');
-const verifiedAt='2026-11-26';
+const verifiedAt='2026-12-31';
 const read = name => JSON.parse(fs.readFileSync(path.join(root, 'research', name), 'utf8').replace(/^\uFEFF/, ''));
 const rawSkills = read('gametora-skills.json');
 const rawSkillIndex=new Map(rawSkills.map(s=>[s.id,s]));

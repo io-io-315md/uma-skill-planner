@@ -34,15 +34,15 @@ test('因子周回はシナリオごとの友人を固定し、SR・Rと赤因�
   }
 });
 
-test('全脚質を5種類・スピード2枚型にし、前方はマヤノ、後方は専用パワーを優先する',()=>{
+test('全脚質を5種類・スピード2枚型にし、1月の2開催はパワーにマヤノ、賢さにブライトを置く',()=>{
   for(const courseId of ['2026-12-cm','2027-01-cm'])for(const style of STYLES){
     const state=main(style,{courseId}),cards=state.supports.map(id=>index.supports.get(id));
     assert.equal(new Set(cards.map(c=>c.type)).size,5);assert.equal(cards.filter(c=>c.type==='speed').length,2);
     assert.equal(state.supports[5],30323);assert.ok(!state.supports.includes(30305));
-    if(['逃げ','先行'].includes(style))assert.ok(state.supports.includes(30322));
-    else assert.ok(!state.supports.includes(30322));
+    assert.ok(state.supports.includes(30322));assert.ok(state.supports.includes(30330));
   }
-  assert.ok(main('差し').supports.includes(30297));assert.ok(main('追込').supports.includes(30321));
+  // 編成例を確認していない開催では、後方は脚質専用のパワー枠を初期案にする。
+  assert.ok(main('差し',{courseId:'2027-02-loh'}).supports.includes(30297));assert.ok(main('追込',{courseId:'2027-02-loh'}).supports.includes(30321));
   const mayano=main('逃げ',{characterId:102403});assert.ok(!mayano.supports.includes(30322));assert.equal(mayano.supports.filter(Boolean).length,6);
 });
 

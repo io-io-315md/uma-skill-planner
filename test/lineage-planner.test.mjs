@@ -108,7 +108,10 @@ test('サポカに取得元のない連綿を自前の祖父母で、真髄力�
   assert.ok(ep>=2,'差しではエピを継承進化の親として置かない');assert.ok(ura>=2);
   assert.ok(r.assignments[ep].some(r=>r.name==='連綿'));
   assert.ok(r.results[ura].covered.find(r=>r.name==='レースの真髄・力').farmingRoutes.some(route=>route.kind==='scenario'));
-  assert.equal(r.covered.length,r.targets.length);
+  assert.ok(r.missing.every(r=>r.priority===3),'旧編成のままでも、優先度が高・中の因子は取り切る');
+  const latest=main({supports:[30326,30317,30304,30322,30330,30323]}),latestAnalysis=analyze(latest,catalog);
+  const latestResult=analyzeLineagePlan(suggestLineagePlan(latest,latestAnalysis,catalog),latestAnalysis);
+  assert.equal(latestResult.covered.length,latestResult.targets.length);
   const supportOnly={...p,nodes:p.nodes.map(n=>({...n,scenario:'support'}))};
   assert.ok(analyzeLineagePlan(supportOnly,analysis).missing.some(r=>r.name==='レースの真髄・力'));
 });

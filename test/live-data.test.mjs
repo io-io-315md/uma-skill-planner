@@ -13,7 +13,7 @@ const storage=()=>{const data=new Map();return {getItem:key=>data.get(key),setIt
 
 test('現在の開催条件・推奨・noteとラボの出典を更新データに含める',()=>{
   const data=validateLiveData(payload,catalog);
-  assert.equal(data.mainDeckGuide.verifiedAt,'2026-11-26');
+  assert.equal(data.mainDeckGuide.verifiedAt,'2026-12-31');
   const dec=data.mainDeckGuide.events.find(e=>e.courseId==='2026-12-cm');
   assert.ok(dec.sourceIds.some(id=>data.sources[id].url.startsWith('https://note.com/')));
   assert.ok(dec.sourceIds.includes('december'));assert.equal(data.priorityRules['レースの真髄・体'].priority,1);

@@ -34,7 +34,8 @@ test('脚質を切り替えると4種の編成と金スキル択が連動し、�
 });
 test('覚醒で主加速を持たない差し・追込は対応するサポカを優先し、体だけでファインを入れない',()=>{
   const dashi=applyMainDeck(main({}),catalog),chase=applyMainDeck(main({style:'追込'}),catalog);
-  assert.ok(dashi.supports.includes(30281));assert.ok(chase.supports.includes(30278));
+  const golds=p=>p.mainDeck.reasons.flatMap(r=>r.gold);
+  assert.ok(dashi.supports.includes(30326)&&golds(dashi).includes('無我夢中'));assert.ok(chase.supports.includes(30278)&&golds(chase).includes('迫る影'));
   assert.ok(!dashi.supports.includes(30283));assert.ok(!chase.supports.includes(30283));
   assert.equal(analyze(dashi,catalog).rows.find(r=>r.name==='レースの真髄・体').priority,1);
 });
@@ -42,7 +43,7 @@ test('自前の覚醒が主加速を持つ場合にはその金だけのサポ�
   const gold=catalog.skills.find(s=>s.name==='無我夢中'&&s.rarity===2).id;
   const char=catalog.characters.find(c=>c.awakening.includes(gold));assert.ok(char);
   const p=applyMainDeck(main({characterId:char.id}),catalog);
-  assert.ok(!p.supports.includes(30281));
+  assert.ok(!p.supports.includes(30281));assert.ok(!p.supports.includes(30326));
 });
 test('サポカ本人を本育成に選ぶと代替カードを自動設定し、古いイベント択を残さない',()=>{
   const card=catalog.supports.find(c=>c.id===30302),char=catalog.characters.find(c=>c.characterId===card.characterId);assert.ok(char);

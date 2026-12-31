@@ -1,4 +1,4 @@
-export const VERIFIED_AT = '2026-12-23';
+export const VERIFIED_AT = '2026-12-31';
 export const LIVE_METADATA = {verifiedAt:VERIFIED_AT};
 export const SOURCES = {
   official: { name: 'Cygames｜1月〜5月 対戦レースイベントの日程案内', url: 'https://umamusume.jp/news/detail?id=3604', kind: '2026年12月22日・公式発表（緊急メンテナンス後の日程調整）' },
@@ -8,7 +8,12 @@ export const SOURCES = {
   decemberNote: { name:'れい｜12月チャンミの継承・白因子',url:'https://note.com/umamusume_sui/n/ne59cdcef3341',kind:'2026年11月24日・note' },
   january: { name:'神ゲー攻略｜2027年1月 東京2400m',url:'https://kamigame.jp/umamusume/page/449353682081829126.html',kind:'2026年12月23日照合・当該開催のコース解説' },
   januaryFactorNote: { name:'れい｜1月チャンミ（東京2400m）の継承・白因子',url:'https://note.com/umamusume_sui/n/n5bae97bbe3b0',kind:'2026年12月23日・note' },
-  januaryGameWith: { name:'GameWith｜2027年1月 東京2400mの育成',url:'https://gamewith.jp/uma-musume/article/show/586061',kind:'2026年12月22日更新・当該開催の攻略' },
+  januaryGameWith: { name:'GameWith｜2027年1月 東京2400mの育成',url:'https://gamewith.jp/uma-musume/article/show/586061',kind:'2026年12月30日更新・当該開催の攻略' },
+  brightKami: { name:'神ゲー攻略｜賢さブライトの性能評価',url:'https://kamigame.jp/umamusume/page/198798028000206576.html',kind:'2026年12月31日参照・実装後の性能評価' },
+  brightLab: { name:'ルネ｜賢さブライトの性能',url:'https://umamusumelabo.com/chara_support/ssr-mejirobright-kasikosa',kind:'2026年12月31日参照・性能の解説' },
+  newYearNote: { name:'れい｜スタミナエース・賢さブライトの評価',url:'https://note.com/umamusume_sui/n/n1d795f776c91',kind:'2026年12月・noteの公開部分' },
+  aceLab: { name:'ルネ｜スタミナエースの性能',url:'https://umamusumelabo.com/chara_support/ssr-ace-stamina',kind:'2026年12月31日参照・性能の解説' },
+  lateJanuaryKami: { name:'神ゲー攻略｜中山2500mの攻略と編成',url:'https://kamigame.jp/umamusume/page/445903465747611299.html',kind:'2026年12月29日更新・当該開催の攻略' },
   februaryGameWith: { name:'GameWith｜2027年2月LoH 船橋ダート2400m',url:'https://gamewith.jp/uma-musume/article/show/592183',kind:'2026年12月23日更新・当該開催の攻略' },
   februaryCourse: { name:'U-tools｜船橋 ダート2400mのコース構成',url:'https://xn--gck1f423k.xn--1bvt37a.tools/race/courses/11404',kind:'コースデータ' },
   daringOfficial: { name:'Cygames｜デアリングタクト登場・分岐進化',url:'https://umamusume.jp/news/detail?id=3547',kind:'2026年11月16日・公式発表' },
@@ -57,6 +62,21 @@ export const RECOMMENDATIONS = [
   ...['レースの真髄・体','レースの真髄・力','自制心','天才肌','ウマ好み','コーナー巧者○','尻尾上がり','連綿','快速','弧を描いて','序盤巧者','比類なき','遊びはおしまいっ！','スリップストリーム','コーナー回復○','直線回復'].map(name=>rec(name,name.includes('回復')?'回復':name==='自制心'||name==='天才肌'?'緑スキル':'速度',name==='レースの真髄・体'||name==='ウマ好み'?1:2,'東京2400mの汎用候補。自前と編成の取得経路を確認。',{courses:['2027-01-cm'],sources:['january','database']})),
   ...STYLES.flatMap(style=>['直線○','コーナー○'].map(suffix=>rec(style+suffix,'速度',2,'選択した脚質の基礎速度。',{courses:['2027-01-cm'],styles:[style],sources:['january','database']}))),
   ...['中距離直線○','中距離コーナー○'].map(name=>rec(name,'速度',1,'東京2400mの距離条件に一致。差しでは第3コーナー速度と合わせて準備。',{courses:['2027-01-cm'],sources:['january','database']})),
+  // 2026年12月に追加されたスキル（芝直線・芝コーナーなど）と、それを持つサポートの金スキル。
+  ...['芝直線○','芝コーナー○'].map(name=>rec(name,'速度',1,'芝なら距離も脚質も問わない基礎速度で、必要ptは100と軽い。賢さブライトの所持ヒントで取れる。編成しない場合は因子で用意する。',{courses:['2027-01-cm','2026-12-cm'],sources:['brightKami','brightLab','newYearNote','database']})),
+  rec('健脚','速度',2,'中距離・長距離の中盤速度。順位条件がない。逃げ・先行で賢さブライトを使う場合は、金の悠久走破を選ぶ。',{courses:['2027-01-cm','2026-12-cm'],styles:['逃げ','先行'],gold:'悠久走破',sources:['brightKami','newYearNote','database']}),
+  rec('健脚','速度',2,'中距離・長距離の中盤速度。順位条件がなく、後方脚質でも使える。',{courses:['2027-01-cm','2026-12-cm'],styles:['差し','追込'],sources:['brightKami','database']}),
+  rec('覇気十分','速度',2,'中盤始めに中団以降で発動する速度。持久力も少し回復する。差し・追込で賢さブライトを使う場合は、金の睥睨を選ぶ。',{courses:['2027-01-cm','2026-12-cm'],styles:['差し','追込'],gold:'睥睨',sources:['brightKami','newYearNote','database']}),
+  rec('折れない心','速度',2,'中盤のコーナーで発動する速度。賢さブライトでは、どの選択肢でも金のネバーギブアップを取れる。',{courses:['2027-01-cm','2026-12-cm'],gold:'ネバーギブアップ',sources:['brightKami','database']}),
+  rec('手ごたえ上々','速度',3,'終盤が迫った時点で中団以降にいると発動する速度。終盤直前に発動すれば加速への接続も狙える。',{courses:['2027-01-cm','2026-12-cm'],styles:['差し','追込'],sources:['brightKami','newYearNote','database']}),
+  rec('克己心','速度',2,'中距離の中盤速度と小回復。順位条件がない。逃げでスタミナエースを使い、加速が足りていて回復が欲しい場合は、金の怜悧清澄も選べる。',{courses:['2027-01-cm','2027-02-loh'],styles:['逃げ'],sources:['aceLab','newYearNote','database']}),
+  rec('克己心','速度',2,'中距離の中盤速度と小回復。順位条件がない。先行でスタミナエースを使う場合は、金の怜悧清澄を選ぶ。',{courses:['2027-01-cm','2027-02-loh'],styles:['先行'],gold:'怜悧清澄',sources:['aceLab','newYearNote','database']}),
+  rec('克己心','速度',2,'中距離の中盤速度と小回復。順位条件がなく、後方脚質でも使える。',{courses:['2027-01-cm','2027-02-loh'],styles:['差し','追込'],sources:['aceLab','newYearNote','database']}),
+  rec('先触れ','速度',2,'中距離の中盤速度。前方にいることが条件で、9人立てでは1〜5位。スタミナエースでは金の新風の旗印を必ず取れる。',{courses:['2027-01-cm'],styles:['逃げ','先行'],gold:'新風の旗印',sources:['aceLab','newYearNote','database']}),
+  rec('先触れ','速度',2,'中距離の中盤速度。前方にいることが条件で、12人立てでは1〜6位。',{courses:['2027-02-loh'],styles:['逃げ','先行'],gold:'新風の旗印',sources:['aceLab','database']}),
+  rec('逃げ切り体勢','加速',2,'最終コーナーの逃げの加速。3番手以内が条件。加速が足りない逃げでスタミナエースを使う場合は、金の「勝負はここから！」を選ぶ。',{courses:['2027-01-cm'],styles:['逃げ'],gold:'勝負はここから！',conditionLabel:'最終コーナーで3番手以内',sources:['newYearNote','aceLab','database']}),
+  rec('軌道に乗って','速度',3,'先行のコーナー速度。前方にいることが条件。',{courses:['2027-01-cm','2026-12-cm'],styles:['先行'],sources:['database']}),
+  rec('勝利の糸口','速度',2,'差し・長距離の中盤速度。中団以降が条件。スピードシャカール（サイレントナイト）では、どの選択肢でも金の最適解を取れる。',{courses:['2026-12-cm'],styles:['差し'],gold:'最適解',sources:['lateJanuaryKami','database']}),
   rec('静寂を裂いて','速度',2,'差しの中盤後半速度。デアリングタクトはワイルドハントを自前で取得。',{courses:['2027-01-cm'],styles:['差し'],gold:'ワイルドハント',sources:['daringLab','daringNote','database']}),
   rec('好戦的','速度',2,'第3コーナーの中団以降条件。デアリングタクトは覚醒で取得。',{courses:['2027-01-cm'],styles:['差し','追込'],sources:['daringLab','january','database']}),
   rec('真っ直ぐな走り','速度',2,'差し・中距離の中盤直線速度。ノーリーズンの金スキルで補う候補。',{courses:['2027-01-cm'],styles:['差し'],gold:'ストレートハート',sources:['noReason','database']}),

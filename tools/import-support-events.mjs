@@ -1,8 +1,8 @@
 import fs from 'node:fs/promises';
 // GameToraの個別ページで復元済みの日本版イベントを使う。辞書とイベントの
 // 公開タイミングが異なるマニフェストを混ぜて選択肢を復号しない。
-const ids=[30322,30323,10149,30321,30324,20102],verifiedAt='2026-11-26';
-const slugs={30322:'mayano-top-gun',30321:'duramente',30324:'no-reason',20102:'stay-gold'};
+const ids=[30322,30323,10149,30321,30324,20102,30325,30326,30327,30329,30330,30331],verifiedAt='2026-12-31';
+const slugs={30322:'mayano-top-gun',30321:'duramente',30324:'no-reason',20102:'stay-gold',30325:'dantsu-flame',30326:'air-shakur',30327:'believe',30329:'katsuragi-ace',30330:'mejiro-bright',30331:'tsurumaru-tsuyoshi'};
 const skills=new Map(JSON.parse(await fs.readFile(new URL('../research/gametora-skills.json',import.meta.url),'utf8')).map(s=>[s.id,s.jpname]));
 const cards=[];
 for(const id of ids){

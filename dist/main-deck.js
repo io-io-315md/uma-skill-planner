@@ -5,11 +5,16 @@ import { MAIN_DECK_GUIDE } from './main-deck-data.js';
 import { FIXED_SUPPORT_ID } from './deck-rules.js';
 
 const compare=(a,b)=>{for(let i=0;i<a.length;i++)if(a[i]!==b[i])return a[i]-b[i];return 0;};
-export function preferredStyle(character,current='先行'){
+export function preferredStyle(character,current='先行',catalog=null){
   const ranks={A:7,B:6,C:5,D:4,E:3,F:2,G:1};
   const values=STYLES.map((style,i)=>({style,rank:ranks[character?.aptitude?.[6+i]]??0}));
   const best=Math.max(...values.map(r=>r.rank));
-  return values.find(r=>r.style===current&&r.rank===best)?.style??values.find(r=>r.rank===best)?.style??current;
+  const tied=values.filter(r=>r.rank===best).map(r=>r.style);
+  if(!character||tied.includes(current)||tied.length<2)return tied.includes(current)||!character?current:tied[0]??current;
+  // 適性が並ぶ場合は、進化スキルが対象にしている作戦を優先する（例：正月ウインバリアシオンは追込）。
+  const targets=new Map((catalog?.skills??[]).map(s=>[s.id,s.targets?.styles??[]]));
+  const fit=style=>character.evolutions.filter(e=>targets.get(e.new)?.includes(style)).length;
+  return tied.reduce((a,b)=>fit(b)>fit(a)?b:a);
 }
 function cardOptions(card,index,course,style){
   const valid=id=>skillMatchesRace(index.skills.get(id),course,style);
@@ -31,6 +36,8 @@ export function suggestMainDeck(state,catalog,guide=MAIN_DECK_GUIDE){
   const native=new Set([...character.innate,...character.awakening].flatMap(id=>lowerClosure(id,index)));
   const rows=RECOMMENDATIONS.filter(r=>r.courses.includes(course.id)&&r.styles.includes(state.style)&&!r.inherited);
   const important=new Set(rows.filter(r=>r.priority===1&&r.gold).map(r=>index.normalByName.get(r.gold)?.id).filter(Boolean));
+  // 同じカードの金3択などは、金の数ではなく、この開催・脚質で推奨している金を優先する。
+  const goldFit=new Map(rows.filter(r=>r.gold).map(r=>[index.normalByName.get(r.gold)?.id,4-r.priority]));
   const allOptions=new Map();
   for(const card of catalog.supports){
     if(card.rarity!=='SSR'||card.characterId===character.characterId||['friend','group'].includes(card.type))continue;
@@ -40,7 +47,7 @@ export function suggestMainDeck(state,catalog,guide=MAIN_DECK_GUIDE){
   const score=deck=>{
     const ids=new Set([...native,...deck.flatMap(o=>[...o.ids])]),gold=new Set(deck.flatMap(o=>[...o.gold]).filter(id=>!native.has(id)));
     const useful=deck.reduce((n,o)=>n+o.review*(Array.from(o.gold).some(id=>!native.has(id))?1:.25),0);
-    return [[...important].filter(id=>ids.has(id)).length,useful,gold.size,rows.reduce((n,r)=>n+(ids.has(index.normalByName.get(r.name)?.id)?4-r.priority:0),0)];
+    return [[...important].filter(id=>ids.has(id)).length,useful,gold.size,[...gold].reduce((n,id)=>n+(goldFit.get(id)??0),0),rows.reduce((n,r)=>n+(ids.has(index.normalByName.get(r.name)?.id)?4-r.priority:0),0)];
   };
   let beam=[[]];
   for(let slot=0;slot<5;slot++){
@@ -68,7 +75,7 @@ export function applyMainDeck(state,catalog,guide=MAIN_DECK_GUIDE){
 }
 export function changeMainConditions(state,patch,catalog,guide=MAIN_DECK_GUIDE,{force=false,chooseStyle=false}={}){
   const next=normalizeState({...state,...patch},catalog);
-  if(chooseStyle&&next.characterId)next.style=preferredStyle(catalog.characters.find(c=>c.id===next.characterId),next.style);
+  if(chooseStyle&&next.characterId)next.style=preferredStyle(catalog.characters.find(c=>c.id===next.characterId),next.style,catalog);
   const changed=['characterId','style','courseId'].some(key=>next[key]!==state[key]);
   return (changed||force)&&next.characterId?applyMainDeck(next,catalog,guide):next;
 }

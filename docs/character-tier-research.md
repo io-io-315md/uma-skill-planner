@@ -1,5 +1,15 @@
 # 有力ウマTierの調査・編集方針
 
+2026-12-31更新。東京芝2400mは[神ゲー攻略の12月29日更新版](https://kamigame.jp/umamusume/page/450724822557709512.html)で段階が増えた（UG・SS+・SS・S・A）ため、基準を作り直して20衣装にしました。
+
+- S：神ゲーUG・SS+かつ[GameWith](https://gamewith.jp/uma-musume/article/show/586061)（12月30日更新）星5。
+- A：神ゲーSS以上、または神ゲーSかつGameWith星5。
+- B：神ゲーSかつGameWith星4の衣装と、12月の追加衣装。
+
+12月の追加衣装は、クリスマスエアメサイア（神ゲーS）、正月ウインバリアシオン（神ゲーA・GameWith星4）、正月ヴィルシーナ（神ゲーA）です。正月ウインバリアシオンは[ルネの性能解説](https://umamusumelabo.com/chara_support/newyear-winvariaton)も参照しました。クリスマスデュランダルは短距離・マイル向けで、両開催の表に載っていないため掲載しません。
+
+中山芝2500mは神ゲー攻略の12月29日更新版で最上位3衣装が変わらないことを確認し、正月ウインバリアシオンをBに加えました。
+
 2026-12-23更新。緊急メンテナンスで開催日程が変わったため、東京芝2400m（1月7日〜）を全候補比較の12衣装へ広げ、中山芝2500m（1月26日〜）は日程変更後の資料で最上位を再確認しました。
 
 東京の資料は、[神ゲー攻略の12月22日更新版](https://kamigame.jp/umamusume/page/450724822557709512.html)、[GameWithの12月22日更新版](https://gamewith.jp/uma-musume/article/show/586061)、[ルネの実装後評価](https://umamusumelabo.com/chara_support/daringtact)、[れいの11月18日評価](https://note.com/umamusume_sui/n/n5f9038876a4d)です。神ゲーで最上位かつGameWithで星5の3衣装をS、神ゲー最上位の5衣装をA、神ゲーの次点4衣装をBとしました。覚醒エルコンドルパサーは神ゲー最上位・GameWith星3と割れているため「資料間で評価差あり」を表示します。noteが直接比較しているのはデアリングタクトとアーモンドアイだけです。

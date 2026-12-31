@@ -1,5 +1,5 @@
 {
-  "verifiedAt": "2026-11-26",
+  "verifiedAt": "2026-12-31",
   "cards": [
     {
       "id": 30322,
@@ -357,6 +357,432 @@
               "id": "choice2",
               "label": "② 一生懸命さが響いたのかも",
               "skills": []
+            }
+          ],
+          "defaultChoiceId": null
+        }
+      ]
+    },
+    {
+      "id": 30325,
+      "source": "https://gametora.com/ja/umamusume/supports/30325-dantsu-flame",
+      "verifiedAt": "2026-12-31",
+      "events": [
+        {
+          "id": "evt_30325_random1",
+          "label": "いつものわたしは",
+          "selection": "single",
+          "skills": [],
+          "choices": [
+            {
+              "id": "choice1",
+              "label": "① 君は優しいんだな｜食らいつき",
+              "skills": [
+                {
+                  "skillId": 202472
+                }
+              ]
+            },
+            {
+              "id": "choice2",
+              "label": "② 気軽に誘える親しみやすさが個性なのかも",
+              "skills": []
+            }
+          ],
+          "defaultChoiceId": null
+        },
+        {
+          "id": "evt_30325_arrows2",
+          "label": "思い出と指切りげんまん",
+          "selection": "single",
+          "skills": [],
+          "choices": [
+            {
+              "id": "choice1",
+              "label": "① 遅くなる前に帰るんだよ｜意地っ張り",
+              "skills": [
+                {
+                  "skillId": 204002
+                }
+              ]
+            },
+            {
+              "id": "choice2",
+              "label": "② 何かいいことでもあった？",
+              "skills": []
+            }
+          ],
+          "defaultChoiceId": null
+        },
+        {
+          "id": "evt_30325_arrows3",
+          "label": "大胆ふんわり計画",
+          "selection": "all",
+          "skills": [
+            {
+              "skillId": 203221
+            },
+            {
+              "skillId": 204821
+            }
+          ],
+          "defaultChoiceId": null
+        }
+      ]
+    },
+    {
+      "id": 30326,
+      "source": "https://gametora.com/ja/umamusume/supports/30326-air-shakur",
+      "verifiedAt": "2026-12-31",
+      "events": [
+        {
+          "id": "evt_30326_random2",
+          "label": "//絶対欲しい",
+          "selection": "single",
+          "skills": [],
+          "choices": [
+            {
+              "id": "choice1",
+              "label": "① 自分に合う手段を探してみては？｜ペースキープ",
+              "skills": [
+                {
+                  "skillId": 200472
+                }
+              ]
+            },
+            {
+              "id": "choice2",
+              "label": "② 自力で手に入れるべき",
+              "skills": []
+            }
+          ],
+          "defaultChoiceId": null
+        },
+        {
+          "id": "evt_30326_arrows2",
+          "label": "iterationの共鳴",
+          "selection": "single",
+          "skills": [],
+          "choices": [
+            {
+              "id": "choice1",
+              "label": "① 何してるんだ？｜急襲",
+              "skills": [
+                {
+                  "skillId": 203252
+                }
+              ]
+            },
+            {
+              "id": "choice2",
+              "label": "② （……そっとしておいてあげよう）",
+              "skills": []
+            }
+          ],
+          "defaultChoiceId": null
+        },
+        {
+          "id": "evt_30326_arrows3",
+          "label": "observerの憧憬",
+          "selection": "single",
+          "skills": [],
+          "choices": [
+            {
+              "id": "choice1",
+              "label": "① あれは、エアメサイア？｜無我夢中＋最適解",
+              "skills": [
+                {
+                  "skillId": 202421
+                },
+                {
+                  "skillId": 204781
+                }
+              ]
+            },
+            {
+              "id": "choice2",
+              "label": "② あ、エアシャカールだ｜一発必中＋最適解",
+              "skills": [
+                {
+                  "skillId": 202561
+                },
+                {
+                  "skillId": 204781
+                }
+              ]
+            }
+          ],
+          "defaultChoiceId": null
+        }
+      ]
+    },
+    {
+      "id": 30327,
+      "source": "https://gametora.com/ja/umamusume/supports/30327-believe",
+      "verifiedAt": "2026-12-31",
+      "events": [
+        {
+          "id": "evt_30327_arrows3",
+          "label": "職人が腕を振るう時",
+          "selection": "all",
+          "skills": [
+            {
+              "skillId": 200973
+            }
+          ],
+          "defaultChoiceId": null
+        }
+      ]
+    },
+    {
+      "id": 30329,
+      "source": "https://gametora.com/ja/umamusume/supports/30329-katsuragi-ace",
+      "verifiedAt": "2026-12-31",
+      "events": [
+        {
+          "id": "evt_30329_random2",
+          "label": "エースVSクレーマー！",
+          "selection": "single",
+          "skills": [],
+          "choices": [
+            {
+              "id": "choice1",
+              "label": "① おかげで落ち着いて食べられる！",
+              "skills": []
+            },
+            {
+              "id": "choice2",
+              "label": "② 助かったよ……固まって動けなかったから｜地固め",
+              "skills": [
+                {
+                  "skillId": 201601
+                }
+              ]
+            }
+          ],
+          "defaultChoiceId": null
+        },
+        {
+          "id": "evt_30329_arrows2",
+          "label": "みんなで2位を目指して！",
+          "selection": "single",
+          "skills": [],
+          "choices": [
+            {
+              "id": "choice1",
+              "label": "① みんなに焼きそばを配ってるのか？",
+              "skills": []
+            },
+            {
+              "id": "choice2",
+              "label": "② 大会の景品って？｜ウマ好み",
+              "skills": [
+                {
+                  "skillId": 201591
+                }
+              ]
+            }
+          ],
+          "defaultChoiceId": null
+        },
+        {
+          "id": "evt_30329_arrows3",
+          "label": "信じる者とモノ",
+          "selection": "single",
+          "skills": [],
+          "choices": [
+            {
+              "id": "choice1",
+              "label": "① 何かいいことでもあった？｜勝負はここから！＋逃げ切り体勢＋新風の旗印",
+              "skills": [
+                {
+                  "skillId": 203381
+                },
+                {
+                  "skillId": 203382
+                },
+                {
+                  "skillId": 204841
+                }
+              ]
+            },
+            {
+              "id": "choice2",
+              "label": "② あれ、どこかに旅行に行ってたのか？｜英姿颯爽＋破天荒＋新風の旗印",
+              "skills": [
+                {
+                  "skillId": 203391
+                },
+                {
+                  "skillId": 203392
+                },
+                {
+                  "skillId": 204841
+                }
+              ]
+            },
+            {
+              "id": "choice3",
+              "label": "③ 少し疲れてる？｜怜悧清澄＋克己心＋新風の旗印",
+              "skills": [
+                {
+                  "skillId": 203141
+                },
+                {
+                  "skillId": 203142
+                },
+                {
+                  "skillId": 204841
+                }
+              ]
+            }
+          ],
+          "defaultChoiceId": null
+        }
+      ]
+    },
+    {
+      "id": 30330,
+      "source": "https://gametora.com/ja/umamusume/supports/30330-mejiro-bright",
+      "verifiedAt": "2026-12-31",
+      "events": [
+        {
+          "id": "evt_30330_random2",
+          "label": "しっかり、じっくり。",
+          "selection": "single",
+          "skills": [],
+          "choices": [
+            {
+              "id": "choice1",
+              "label": "① 練習あるのみだね！｜深呼吸",
+              "skills": [
+                {
+                  "skillId": 200742
+                }
+              ]
+            },
+            {
+              "id": "choice2",
+              "label": "② ケガにだけは気をつけてな",
+              "skills": []
+            }
+          ],
+          "defaultChoiceId": null
+        },
+        {
+          "id": "evt_30330_arrows2",
+          "label": "夕日のなかの、はじめまして",
+          "selection": "single",
+          "skills": [],
+          "choices": [
+            {
+              "id": "choice1",
+              "label": "① ほかにも何か撮ったの？",
+              "skills": []
+            },
+            {
+              "id": "choice2",
+              "label": "② 動いてるもの撮るのって大変だよね｜込み上げる熱",
+              "skills": [
+                {
+                  "skillId": 202662
+                }
+              ]
+            },
+            {
+              "id": "choice3",
+              "label": "③ もう撮影はお手のものかな？｜もう一踏ん張り",
+              "skills": [
+                {
+                  "skillId": 204222
+                }
+              ]
+            }
+          ],
+          "defaultChoiceId": null
+        },
+        {
+          "id": "evt_30330_arrows3",
+          "label": "まだ知らない、わたくしたち",
+          "selection": "single",
+          "skills": [],
+          "choices": [
+            {
+              "id": "choice1",
+              "label": "① 初めてとは思えない完成度で、驚いたよ｜ネバーギブアップ＋睥睨",
+              "skills": [
+                {
+                  "skillId": 202721
+                },
+                {
+                  "skillId": 203511
+                }
+              ]
+            },
+            {
+              "id": "choice2",
+              "label": "② 俺も何か作りたくなっちゃった｜ネバーギブアップ＋悠久走破",
+              "skills": [
+                {
+                  "skillId": 202721
+                },
+                {
+                  "skillId": 203661
+                }
+              ]
+            },
+            {
+              "id": "choice3",
+              "label": "③ もっとたくさんの人に、見てもらいたいね｜ネバーギブアップ＋万事快調",
+              "skills": [
+                {
+                  "skillId": 202721
+                },
+                {
+                  "skillId": 204901
+                }
+              ]
+            }
+          ],
+          "defaultChoiceId": null
+        }
+      ]
+    },
+    {
+      "id": 30331,
+      "source": "https://gametora.com/ja/umamusume/supports/30331-tsurumaru-tsuyoshi",
+      "verifiedAt": "2026-12-31",
+      "events": [
+        {
+          "id": "evt_30331_random2",
+          "label": "精いっぱいお手伝いするぞー！",
+          "selection": "single",
+          "skills": [],
+          "choices": [
+            {
+              "id": "choice1",
+              "label": "① 洗い物のコツを教えてあげよう｜がんばり屋",
+              "skills": [
+                {
+                  "skillId": 201402
+                }
+              ]
+            },
+            {
+              "id": "choice2",
+              "label": "② 接客のほうに回ったらどうだ？",
+              "skills": []
+            }
+          ],
+          "defaultChoiceId": null
+        },
+        {
+          "id": "evt_30331_arrows3",
+          "label": "いつまでも、精いっぱいの元気で",
+          "selection": "all",
+          "skills": [
+            {
+              "skillId": 203031
             }
           ],
           "defaultChoiceId": null

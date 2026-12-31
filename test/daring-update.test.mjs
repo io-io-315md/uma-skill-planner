@@ -18,14 +18,17 @@ test('デアタクの固有・金スキルと排他的な中距離／マイル�
   assert.ok(catalog.characters.find(c=>c.id===101703).evolutions.length>=2,'既存衣装の進化を更新時に欠落させない');
 });
 
-test('1月のデアタクはノーリーズンを使い、自前進化で補える加速を不足因子にしない',()=>{
+test('1月のデアタクは12月末の編成例を使い、自前進化で補える加速を不足因子にしない',()=>{
   const state=applyMainDeck(normalizeState({courseId:'2027-01-cm',characterId:107501,style:'差し'},catalog),catalog);
   const analysis=analyze(state,catalog),row=name=>analysis.rows.find(r=>r.name===name);
-  assert.ok(state.supports.includes(30324));
+  assert.deepEqual(state.supports,[30282,30317,30304,30322,30330,30323]);
   assert.ok(state.supports.every(id=>catalog.supports.find(s=>s.id===id).characterId!==1075));
   assert.equal(row('会心の一歩').status,'native-acceleration');
   assert.equal(needsFactor(row('会心の一歩')),false);
-  for(const name of ['連綿','静寂を裂いて','真っ直ぐな走り','狼煙を上げて'])assert.equal(row(name).status,'available',name);
+  for(const name of ['連綿','静寂を裂いて','芝直線○','芝コーナー○'])assert.equal(row(name).status,'available',name);
+  // ノーリーズンへ手動で入れ替えた場合も、所持スキルの取得経路を判定する。
+  const manual=analyze(normalizeState({...state,supports:[30282,30317,30324,30322,30330,30323]},catalog),catalog);
+  for(const name of ['真っ直ぐな走り','狼煙を上げて'])assert.equal(manual.rows.find(r=>r.name===name).status,'available',name);
   assert.ok(row('黄金を訪ねて'));
 });
 

@@ -7,7 +7,7 @@ const catalog=JSON.parse(fs.readFileSync(new URL('../dist/data/catalog.json',imp
 
 test('各開催の衣装を当該開催の複数資料・noteで評価し、各意見の参照先を明示する',()=>{
   const december=COURSE_TIERS['2026-12-cm'];
-  assert.equal(december.entries.length,10);
+  assert.equal(december.entries.length,11);
   assert.deepEqual([...new Set(december.entries.map(e=>e.tier))].sort(),TIER_ORDER.toSorted());
   for(const [id,board] of Object.entries(COURSE_TIERS)){
     assert.equal(getCourseTier(COURSES.find(c=>c.id===id)),board);
@@ -29,12 +29,12 @@ test('各開催の衣装を当該開催の複数資料・noteで評価し、各�
   }
 });
 
-test('11月の画面を終了し、東京2400mは12衣装を開催向けの資料で比較する',()=>{
+test('11月の画面を終了し、東京2400mは20衣装を開催向けの資料で比較する',()=>{
   assert.ok(!COURSES.some(course=>course.id==='2026-11-loh'));
   assert.equal(COURSE_TIERS['2026-11-loh'],undefined);
   assert.equal(TIER_SOURCES.kyotoLab.url,'https://umamusumelabo.com/event/loh/loh-kyoto3000-202611');
   const jan=COURSE_TIERS['2027-01-cm'];
-  assert.equal(jan.partial,undefined);assert.equal(jan.entries.length,12);
+  assert.equal(jan.partial,undefined);assert.equal(jan.entries.length,20);
   assert.deepEqual(jan.entries.filter(e=>e.tier==='S').map(e=>e.characterId),[112901,107501,101703]);
   assert.ok(jan.sourceIds.filter(id=>TIER_SOURCES[id].contentAsOf>='2026-12-22').length>=2);
   assert.equal(getCourseTier(COURSES.find(c=>c.id==='2027-02-loh')),null,'比較資料が揃うまで船橋のTierは載せない');
